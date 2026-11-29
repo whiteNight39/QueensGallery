@@ -34,19 +34,6 @@
 
 /* Shop */
 .shelf { padding-top: 48px; scroll-margin-top: 72px; }
-.shelf__title { font-size: 1.8rem; margin-bottom: 1rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-.card__art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.card--wide { flex-direction: row; }
-.card--wide .card__art { width: 48%; aspect-ratio: auto; min-height: 320px; }
-.card--wide .card__body { padding: 28px 32px; justify-content: center; }
-.card--wide .card__title { font-size: 1.6rem; }
-.card--wide .card__buy { margin-top: 1rem; }
-.card__body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
-.card__title { margin-bottom: 0.35rem; }
-.card__blurb { color: var(--muted); font-size: 0.94rem; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.25rem 0 0.9rem; }
 .chip {
   border: 1px solid var(--line-strong); background: var(--paper); border-radius: 10px; padding: 0.45rem 0.75rem;
   font-size: 0.88rem; display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.25; min-height: 44px;
@@ -55,14 +42,6 @@
 .chip.is-on { border-color: var(--cranberry); background: var(--cranberry-soft); color: var(--cranberry-dark); box-shadow: inset 0 0 0 1px var(--cranberry); }
 .chip__price { font-size: 0.78rem; color: var(--muted); }
 .chip.is-on .chip__price { color: var(--cranberry); }
-.peek { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0.75rem; padding: 0; }
-.peek li { font-size: 0.8rem; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; }
-.bulk-note { margin: -0.4rem 0 1rem; font-size: 0.92rem; color: var(--muted); }
-.contents { margin: 0 0 1rem; font-size: 0.9rem; border-top: 1px dashed var(--line); padding-top: 0.75rem; }
-.contents summary { cursor: pointer; font-weight: 600; color: var(--pine); }
-.contents ul { columns: 2; column-gap: 1.25rem; padding-left: 1.1rem; margin: 0.6rem 0 0; color: var(--muted); }
-.contents li { break-inside: avoid; margin-bottom: 0.2rem; }
-.card__buy { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; }
 
 /* Added to cart: floating cart, flying dot, toast */
 .cart-fab {
@@ -311,14 +290,8 @@ legend + * { clear: both; }
   .delivery-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .grid { grid-template-columns: 1fr; }
-  .card--wide { flex-direction: column; }
-  .card--wide .card__art { width: 100%; min-height: 0; aspect-ratio: 16 / 10; }
-  .card--wide .card__body { padding: 18px; }
-  .card--wide .card__title { font-size: 1.2rem; }
   .table-wrap { display: none; }
   .order-cards { display: block; }
-  .contents ul { columns: 1; }
   .editor { grid-template-columns: 1fr; }
   .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }
   .admin__bar-inner { gap: 8px 16px; padding-top: 8px; padding-bottom: 8px; }
