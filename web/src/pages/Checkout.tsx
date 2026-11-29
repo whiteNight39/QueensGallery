@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { WhatsAppUs } from "../components/Contact";
-import { MAP_HAS_SEARCH, MapPicker } from "../components/MapPicker";
+import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
 import type { LatLng } from "../data";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";

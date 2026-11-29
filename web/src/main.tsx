@@ -1,19 +1,24 @@
-import { StrictMode, useEffect } from "react";
+import { lazy, StrictMode, Suspense, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { CartDrawer } from "./components/CartDrawer";
+import { Logomark } from "./components/Brand";
 import { ModeButton } from "./components/ModeButton";
+import { OfflineNote } from "./components/OfflineNote";
 import { AddedToast, CartFab, DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
 import { Checkout } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
-import { AdminDelivery } from "./pages/admin/AdminDelivery";
-import { AdminLayout, AdminLogin } from "./pages/admin/AdminLayout";
-import { AdminOrderDetail, AdminOrders } from "./pages/admin/AdminOrders";
-import { AdminProducts } from "./pages/admin/AdminProducts";
 import { StoreProvider } from "./store";
 import "./styles.css";
 import "./styles/index.css";
+
+const AdminDelivery = lazy(() => import("./pages/admin/AdminDelivery").then((m) => ({ default: m.AdminDelivery })));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
+const AdminLogin = lazy(() => import("./pages/admin/AdminLayout").then((m) => ({ default: m.AdminLogin })));
+const AdminOrderDetail = lazy(() => import("./pages/admin/AdminOrders").then((m) => ({ default: m.AdminOrderDetail })));
+const AdminOrders = lazy(() => import("./pages/admin/AdminOrders").then((m) => ({ default: m.AdminOrders })));
+const AdminProducts = lazy(() => import("./pages/admin/AdminProducts").then((m) => ({ default: m.AdminProducts })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -29,6 +34,7 @@ function ShopLayout() {
       <ModeButton /> {/* temporary: Task 2.1 moves it into the header */}
       <DemoBanner />
       <SiteHeader />
+      <OfflineNote />
       <Outlet />
       <SiteFooter />
       <CartFab />
@@ -43,6 +49,7 @@ createRoot(document.getElementById("root")!).render(
     <StoreProvider>
       <HashRouter>
         <ScrollToTop />
+        <Suspense fallback={<div className="boot" role="status" aria-label="Loading"><Logomark /></div>}>
         <Routes>
           <Route element={<ShopLayout />}>
             <Route path="/" element={<Shop />} />
@@ -59,6 +66,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="delivery" element={<Navigate to="/admin/settings" replace />} />
           </Route>
         </Routes>
+        </Suspense>
       </HashRouter>
     </StoreProvider>
   </StrictMode>,

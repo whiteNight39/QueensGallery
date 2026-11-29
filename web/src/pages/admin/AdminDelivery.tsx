@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { MapPicker } from "../../components/MapPicker";
+import { MapPicker } from "../../components/LazyMap";
 import type { DeliverySettings } from "../../data";
 import { addDays, longDate, naira, todayLagos } from "../../format";
 import { anyPhone, showPhone } from "../../phone";
