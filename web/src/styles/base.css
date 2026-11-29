@@ -84,7 +84,8 @@ img, svg { display: block; max-width: 100%; }
 .note { position: relative; background: var(--paper); color: var(--maroon); width: min(100%, 23rem); aspect-ratio: 7 / 5; padding: 1.4rem 1.5rem 1.1rem; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; box-shadow: var(--shadow); transform: rotate(var(--tilt, 0deg)); }
 .note__msg { font-family: var(--script); font-size: clamp(1.7rem, 1.4rem + 1vw, 2.1rem); line-height: 1.12; overflow-wrap: anywhere; }
 .note__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.76rem; color: #6b5055; border-top: 1px solid rgba(83, 32, 41, 0.18); padding-top: 0.7rem; }
-.note__foot svg { height: 22px; width: auto; color: var(--maroon); }
+.note__foot .brand-svg { width: 30px; color: var(--maroon); }
+.note--long .note__msg { font-size: 1.3rem; }
 
 .pill { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; font-family: var(--body); letter-spacing: 0; }
 .pill--paid { background: var(--yellow); color: #5b4a00; }
@@ -122,3 +123,13 @@ img, svg { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 }
+
+/* brand svgs and photo frames */
+.brand-svg { display: block; line-height: 0; }
+.brand-svg svg { display: block; width: 100%; height: auto; }
+.frame--round, .frame--thumb { aspect-ratio: 1; border-radius: 50%; }
+.frame--loaf { aspect-ratio: 1; border-radius: 20%; }
+.frame--arch { aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px; }
+.frame--thumb { flex: none; }
+.frame__blank { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ivory); --pat: rgba(253, 244, 235, 0.08); }
+.frame__blank .brand-svg { width: 40%; }
