@@ -40,6 +40,14 @@ img, svg { display: block; max-width: 100%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
 
+/* the lamp button: night and day */
+.mode { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; position: relative; transition: border-color 0.2s, background-color 0.2s; flex: none; }
+.mode:hover { border-color: var(--text); }
+.mode svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: transform 0.6s var(--spring), opacity 0.3s; }
+.mode .sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+:root[data-mode="day"] .mode .sun { opacity: 1; transform: none; }
+:root[data-mode="day"] .mode .moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+
 /* her pattern, tone on tone */
 .pat { position: relative; isolation: isolate; }
 .pat::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--pat); -webkit-mask: var(--tile) 0 0 / 57px 76.2px; mask: var(--tile) 0 0 / 57px 76.2px; }
