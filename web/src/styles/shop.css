@@ -116,7 +116,7 @@
 .plinth__slot { width: 78%; aspect-ratio: 1; }
 .dim { position: absolute; top: 0; left: 50%; width: calc(var(--s, 1) * 67%); transform: translateX(-50%); text-align: center; font-size: 0.86rem; font-weight: 700; color: var(--script-c); white-space: nowrap; transition: width 0.6s var(--spring), opacity 0.3s; }
 .dim::after { content: ""; display: block; height: 7px; margin-top: 3px; border: solid currentColor; border-width: 0 1.5px; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat; }
-.dim.is-off, .dim.is-wait { opacity: 0; }
+.dim.is-off { opacity: 0; }
 .placard { background: var(--paper); color: var(--ink); padding: 0.8rem 1rem; border-radius: 3px; font-size: 0.84rem; line-height: 1.4; max-width: 17rem; box-shadow: var(--shadow); transform: rotate(-1.2deg); margin-top: 1.8rem; }
 .placard b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1.15; margin-bottom: 0.2rem; }
 .placard i { font-style: normal; color: #6b5055; display: block; }
@@ -125,6 +125,14 @@
 .hero--plain { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: clamp(3rem, 7vw, 5rem); }
 .entrance .lamp { left: 72%; top: 24rem; }
 .entrance--plain .lamp { left: 78%; top: 14rem; }
+
+/* the lights come on (first shop view of a session, full effects) */
+.entrance.intro .lamp__glow, .entrance.intro .lamp__cone { animation: lights 1.5s steps(1, end) both; }
+.entrance.intro .hero__text > * { animation: fromdark 0.9s var(--ease) both; animation-delay: calc(0.12s + var(--i, 0) * 0.07s); }
+.entrance.intro .cake__img { animation: reveal 1.5s var(--ease) 0.2s both; }
+:root[data-mode="day"] .entrance.intro .lamp__glow { animation: fromdark 1.2s ease both; }
+@keyframes fromdark { from { opacity: 0; transform: translateY(18px); } }
+@keyframes reveal { from { filter: brightness(0.12); } }
 
 /* entrance: small screens */
 @media (max-width: 899px) {

@@ -1,14 +1,18 @@
-import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { Product, ProductOption } from "../data";
 import { calm } from "../fx";
 import { feeRange, longDate, naira, ordersClosed } from "../format";
-import { frameFor, inchesOf, scaleOf } from "../photos";
+import { frameFor, inchesOf, photoFor, scaleOf } from "../photos";
 import { copy } from "../season";
 import { useStore } from "../store";
 import { Tick } from "./Brand";
 import { Cake } from "./Cake";
 import { flyToCart } from "./cartFx";
 import { Price } from "./Price";
+import { useRoom, type RoomPick } from "./room";
+
+// The lights come on once per browser session. Decided here, outside React, so StrictMode's double effect cannot spoil it.
+let introPending = (() => { try { if (sessionStorage.getItem("qg.intro")) return false; sessionStorage.setItem("qg.intro", "1"); } catch { /* private window: play it */ } return true; })();
 
 const step = (n: number) => ({ "--i": n }) as CSSProperties;
 
@@ -65,21 +69,55 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
   const anyInches = featured ? featured.options.some((o) => inchesOf(o.label) !== undefined) : false;
   const shownInches = inches ?? lastInches ?? (featured ? inchesOf(highest(featured.options).label) : undefined);
 
+  // The room: the lamp, the travelling cake, the dust. The hook writes inline styles only; the classes are rendered here.
+  const room = useRef<HTMLElement>(null);
+  const lamp = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const heroSlot = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  const cake = useRef<HTMLDivElement>(null);
+  const turn = useRef<HTMLImageElement>(null);
+  const dim = useRef<HTMLSpanElement>(null);
+  const pick = useRef<RoomPick>({ scale: 1, loaf: false, turns: false });
+  pick.current = featured && option
+    ? { scale: scaleOf(featured, option), loaf: frameFor(featured, option) === "loaf", turns: photoFor(featured, option)?.topDown === true }
+    : { scale: 1, loaf: false, turns: false };
+  const { live, travel } = useRoom(
+    { room, lamp, canvas, h1, heroSlot, slot, cake, turn, dim },
+    pick,
+    `${featured?.id ?? "none"}:${loading}`,
+  );
+
+  const [intro, setIntro] = useState(() => introPending && !calm());
+  useEffect(() => {
+    if (!intro) return;
+    const t = setTimeout(() => {
+      introPending = false;
+      setIntro(false);
+    }, 2600);
+    return () => clearTimeout(t);
+  }, [intro]);
+
   return (
-    <section className={"room entrance" + (plain ? " entrance--plain" : "")} id="entrance">
+    <section
+      ref={room}
+      className={"room entrance" + (plain ? " entrance--plain" : "") + (travel ? " is-travel" : "") + (intro ? " intro" : "")}
+      id="entrance"
+    >
       <div className="room__wall" />
-      <div className="lamp">
+      <div ref={lamp} className="lamp">
         <i className="lamp__glow" />
         <i className="lamp__cone" />
       </div>
       <div className="room__vig" />
       <div className="room__grain" />
-      <canvas className="motes" aria-hidden="true" />
+      <canvas ref={canvas} className="motes" aria-hidden="true" />
 
       <div className={"wrap duo hero" + (plain ? " hero--plain" : "")}>
         <div className="hero__text">
           <p className="script hero__script" style={step(0)}>{copy.scriptTitle}</p>
-          <h1 style={step(1)}>
+          <h1 ref={h1} style={step(1)}>
             <span>An edible</span>
             <span>masterpiece.</span>
           </h1>
@@ -109,7 +147,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
         </div>
         {featured && (
           <div className="hero__art" aria-hidden="true">
-            <div className="slot">
+            <div ref={heroSlot} className="slot">
               <Cake product={featured} sizes="(min-width: 900px) 29rem, 1px" />
             </div>
           </div>
@@ -158,11 +196,14 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
           <div className="plinthcol">
             <div className="plinth" style={{ "--s": scaleOf(featured, option) } as CSSProperties}>
               {anyInches && (
-                <span className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
+                <span ref={dim} className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
               )}
               <div className="plinth__ring">
-                <div className="plinth__slot">
+                <div ref={slot} className="plinth__slot">
                   <Cake
+                    ref={cake}
+                    turnRef={turn}
+                    live={live}
                     product={featured}
                     option={option}
                     eager
