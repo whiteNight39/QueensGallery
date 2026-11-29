@@ -159,6 +159,7 @@ async function appRun(browser) {
           await sleep(700);
           await page.screenshot({ path: join(OUT, `${name}-${w}-${mode}-slow.png`), fullPage: true });
           count++;
+          await overflow(page, label);
           await sleep(3000);
           const cls = await page.evaluate(() => window.__cls || 0);
           console.log(`${name} ${w} ${mode}: shift ${cls.toFixed(4)}`);

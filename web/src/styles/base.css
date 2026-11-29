@@ -135,7 +135,7 @@ img, svg { display: block; max-width: 100%; }
 .frame__blank .brand-svg { width: 40%; }
 
 /* offline note, map loading, app boot */
-.offline { position: fixed; top: calc(var(--proto-h, 0px) + var(--head-h) + 8px); left: 50%; z-index: 55; width: max-content; max-width: calc(100vw - 32px); translate: -50% 0; background: var(--lavender); color: var(--maroon-deep); font-size: 0.9rem; font-weight: 600; text-align: center; padding: 0.6rem 1.1rem; border-radius: 18px; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.6); display: none; }
+.offline { position: fixed; top: calc(var(--head-h) + 8px); left: 50%; z-index: 55; width: max-content; max-width: calc(100vw - 32px); translate: -50% 0; background: var(--lavender); color: var(--maroon-deep); font-size: 0.9rem; font-weight: 600; text-align: center; padding: 0.6rem 1.1rem; border-radius: 18px; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.6); display: none; }
 .offline.is-on { display: block; animation: drop 0.45s var(--spring); }
 @media (max-width: 899px) { .offline { top: auto; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } } /* on phones it sits above the cart button and pay bar, clear of the header */
 @keyframes drop { from { transform: translateY(-140%); } }
