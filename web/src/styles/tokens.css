@@ -1,0 +1,61 @@
+:root {
+  /* brand constants (same in both modes) */
+  --maroon: #532029; --maroon-deep: #3a1119; --night: #14060a; --ivory: #fdf4eb; --paper: #fffaf4; --ink: #2b1217;
+  --teal: #386150; --lavender: #cba6d9; --yellow: #fffd98; --mint: #caf7e2;
+  /* "QG Symbols" comes first: it only ever supplies the four characters in its unicode-range. */
+  --display: "QG Symbols", "Raffin", Georgia, serif;
+  --body: "QG Symbols", "Aileron", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --script: "Lavishly Yours", "Snell Roundhand", cursive;
+  --tile: url("../assets/brand/pattern-tile.svg");
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --gl: max(18px, env(safe-area-inset-left, 0px)); --gr: max(18px, env(safe-area-inset-right, 0px));
+  --head-h: 64px;
+
+  /* night */
+  color-scheme: dark;
+  --bg: #14060a; --bg-2: #1b080d; --surface: #260c13; --surface-2: #33141c; --bar: #0b0305; --bar-text: #fffd98;
+  --text: #fdf4eb; --muted: #cdb9b2; --head: #fdf4eb; --script-c: #fffd98; --price: #fffd98;
+  --line: rgba(253, 244, 235, 0.14); --line-strong: rgba(253, 244, 235, 0.5);
+  --accent: #fffd98; --on-accent: #3a1119; --accent-glow: 0 14px 40px -12px rgba(255, 253, 152, 0.55);
+  --pat: rgba(253, 244, 235, 0.045);
+  --room: radial-gradient(120% 60rem at 50% 0, #4a1a24 0%, #2a0d14 45%, #14060a 100%);
+  --room-2: radial-gradient(90% 46rem at 50% 0, #3a1119 0%, #1d090e 55%, #14060a 100%);
+  --light: rgba(255, 214, 170, 0.36); --light-far: rgba(255, 180, 140, 0.1); --cone: rgba(255, 246, 205, 0.24);
+  --vig: inset 0 0 180px 40px rgba(8, 2, 4, 0.8);
+  --h-lit: #fffdf2; --h-dim: rgba(253, 244, 235, 0.8);
+  --cake-shadow: rgba(0, 0, 0, 0.75); --rim: rgba(255, 240, 200, 0.28);
+  --teal-room: #15322a; --gift-room: #10261f;
+  --ok: #caf7e2; --ok-bg: rgba(202, 247, 226, 0.12); --err: #ffb3a7; --err-bg: rgba(255, 130, 110, 0.13);
+  --focus: #fffd98; --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  --sk: rgba(253, 244, 235, 0.07); --sk-hi: rgba(253, 244, 235, 0.15);
+  --head-bg: rgba(20, 6, 10, 0.94);
+}
+:root[data-mode="day"] {
+  color-scheme: light;
+  --bg: #fdf4eb; --bg-2: #f6e9dc; --surface: #fffaf4; --surface-2: #ffffff; --bar: #532029; --bar-text: #fdf4eb;
+  --text: #2b1217; --muted: #6b5055; --head: #532029; --script-c: #386150; --price: #532029;
+  --line: rgba(83, 32, 41, 0.15); --line-strong: rgba(83, 32, 41, 0.55);
+  --accent: #532029; --on-accent: #fdf4eb; --accent-glow: 0 14px 26px -14px rgba(58, 17, 25, 0.8);
+  --pat: rgba(83, 32, 41, 0.04);
+  --room: radial-gradient(120% 60rem at 50% 0, #fffdf8 0%, #fdf4eb 50%, #f4e3d3 100%);
+  --room-2: linear-gradient(#f6e9dc, #fdf4eb);
+  --light: rgba(255, 252, 150, 0.62); --light-far: rgba(255, 246, 190, 0.22); --cone: transparent;
+  --vig: inset 0 0 160px 20px rgba(83, 32, 41, 0.07);
+  --h-lit: #6e2a37; --h-dim: #45181f;
+  --cake-shadow: rgba(58, 17, 25, 0.5); --rim: rgba(255, 255, 255, 0.4);
+  --teal-room: #386150; --gift-room: #caf7e2;
+  --ok: #2c5244; --ok-bg: #e2f5ea; --err: #b3261e; --err-bg: #fbe5e1;
+  --focus: #386150; --shadow: 0 30px 50px -30px rgba(58, 17, 25, 0.45);
+  --sk: rgba(83, 32, 41, 0.07); --sk-hi: rgba(83, 32, 41, 0.14);
+  --head-bg: rgba(253, 244, 235, 0.95);
+}
+
+@font-face { font-family: "Raffin"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/Raffin-Regular.woff2") format("woff2"); }
+/* The brand fonts have no naira sign or inch mark. These three tiny files supply ₦ ″ − × so they match everywhere. */
+@font-face { font-family: "QG Symbols"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/qg-symbols-400.woff2") format("woff2"); unicode-range: U+20A6, U+2033, U+2212, U+00D7; }
+@font-face { font-family: "QG Symbols"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/qg-symbols-600.woff2") format("woff2"); unicode-range: U+20A6, U+2033, U+2212, U+00D7; }
+@font-face { font-family: "QG Symbols"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/qg-symbols-700.woff2") format("woff2"); unicode-range: U+20A6, U+2033, U+2212, U+00D7; }

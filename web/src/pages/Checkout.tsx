@@ -196,7 +196,7 @@ export function Checkout() {
           <fieldset className="panel">
             <legend>Your details</legend>
             <div className="field"><label htmlFor="f-name">Full name</label><input {...a11y("name")} value={f.name} onChange={set("name")} autoComplete="name" />{err("name")}</div>
-            <div className="field-row">
+            <div className="grid2">
               <div className="field">
                 <label htmlFor="f-phone">Phone</label>
                 <input {...a11y("phone")} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="0803 123 4567" />
@@ -219,7 +219,7 @@ export function Checkout() {
             </div>
             {f.isGift && (
               <>
-                <div className="field-row">
+                <div className="grid2">
                   <div className="field"><label htmlFor="f-recipientName">Recipient's name</label><input {...a11y("recipientName")} value={f.recipientName} onChange={set("recipientName")} />{err("recipientName")}</div>
                   <div className="field">
                     <label htmlFor="f-recipientPhone">Recipient's phone</label>

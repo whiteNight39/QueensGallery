@@ -12,11 +12,12 @@ import { AdminOrderDetail, AdminOrders } from "./pages/admin/AdminOrders";
 import { AdminProducts } from "./pages/admin/AdminProducts";
 import { StoreProvider } from "./store";
 import "./styles.css";
+import "./styles/index.css";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0); // newer Chrome returns a promise here; it must not become the effect's cleanup
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" }); // newer Chrome returns a promise here; it must not become the effect's cleanup
   }, [pathname]);
   return null;
 }
