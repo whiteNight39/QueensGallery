@@ -485,3 +485,16 @@ export function MapPicker(props: MapPickerProps) {
 - [ ] Commit: `Screenshot and speed scripts for reviews`
 
 **Stop. Gate 1 (`review-gates.md`).**
+
+## Decisions at the gate
+
+Gate 1 (29 Nov 2026), on what the builders reported:
+
+1. **`.field__hint` stays in `@layer legacy`** until Stage 3 restyles the card-message counter in `Checkout.tsx` (its only user). Task 1.2's "every rule whose selector starts with `.field`" means the `.field` class and selectors built on it, not other class names that share the letters. The task that rewrites the counter deletes the rule.
+2. **`.orders .num { text-align: right; }` in `@layer legacy` is accepted.** It is what is left of the deleted old `.num` rule for the one old element that needed it (the admin table), the same move as the `.option-row input, .place-search input` rewrite. It goes with the admin table in Stage 4.
+3. **The extra mock lines in `base.css` are accepted:** `.panel__title span`, `.row--total .num`, `.facts dt` (the mock's own rules for the components Task 1.2 names) and `.grid2` inside `@media (max-width: 560px)` (spec section 6: a component's phone lines come with it). `scroll-margin-top: 96px` on `.field, .field input, .field textarea, .field select` is the "move what is not about looks" rule.
+4. **The old `.eyebrow` and `.pill` rules stay in `@layer legacy` for now.** Task 1.2's delete list does not name them, and old JSX still uses both. The task that rewrites each element using them deletes the old rule (Stage 2 shop, Stage 3 checkout, Stage 4 admin), as "Delete the old rules" says.
+5. **Icon paths may be written in plain number form** (`4.5` for the mock's `4.500`): the same path.
+6. **`npm run perf` printing `OVER` at Gate 1 is accepted** (the gate list allows it). It must print every line `OK` at Gate 2.
+7. **`shots.mjs` choices accepted:** the cake overlap check uses a 900px viewport height for every width but 390 (844); the mock run sets night or day through the colour scheme (the mock follows it on a first visit, checked); `--mock` captures only the mock.
+8. **Not accepted:** `top: calc(var(--proto-h, 0px) + …)` on `.offline`. The task says the app's CSS writes `0px` or drops the term, so it is `top: calc(var(--head-h) + 8px);`. No app CSS names `--proto-h`, with or without a fallback.
