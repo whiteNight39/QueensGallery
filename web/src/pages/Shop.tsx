@@ -88,10 +88,12 @@ export function Shop() {
     <main>
       <Entrance featured={featured} loading={false} />
 
-      <section className="steps wrap">
-        <div><span className="steps__n">1</span><p><strong>Choose</strong><span className="steps__more"> a cake or hamper</span></p></div>
-        <div><span className="steps__n">2</span><p><strong>Pay securely</strong><span className="steps__more"> by card, transfer or OPay</span></p></div>
-        <div><span className="steps__n">3</span><p><strong>We deliver</strong><span className="steps__more"> on the day you pick, with your card message</span></p></div>
+      <section className="steps" aria-label="How ordering works">
+        <ol className="wrap">
+          <li><span className="steps__n">1</span><p><b>Choose</b>a cake or hamper</p></li>
+          <li><span className="steps__n">2</span><p><b>Pay securely</b>by card, transfer or OPay</p></li>
+          <li><span className="steps__n">3</span><p><b>We bake and deliver</b>on the day you pick</p></li>
+        </ol>
       </section>
 
       {groups.map((g) => (
