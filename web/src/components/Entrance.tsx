@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
 import type { Product, ProductOption } from "../data";
 import { calm } from "../fx";
 import { feeRange, longDate, naira, ordersClosed } from "../format";
@@ -9,7 +9,7 @@ import { Tick } from "./Brand";
 import { Cake } from "./Cake";
 import { flyToCart } from "./cartFx";
 import { Price } from "./Price";
-import { useRoom, type RoomPick } from "./room";
+import { useRoom, type RoomPick, type RoomRefs } from "./room";
 
 // The lights come on once per browser session. Decided here, outside React, so StrictMode's double effect cannot spoil it.
 let introPending = (() => { try { if (sessionStorage.getItem("qg.intro")) return false; sessionStorage.setItem("qg.intro", "1"); } catch { /* private window: play it */ } return true; })();
@@ -30,20 +30,24 @@ function outline(product: Product, o: ProductOption): CSSProperties {
   return { width: d, height: d };
 }
 
-/** The top of the shop: the hero and the cake room share one wall and one lamp. */
-export function Entrance({ featured, loading }: { featured?: Product; loading?: boolean }) {
-  const { products, delivery, addToCart } = useStore();
-  const visible = products.filter((p) => p.visible);
-  const hasCakes = visible.some((p) => p.category === "Cakes");
-  const hasHampers = visible.some((p) => p.category !== "Cakes");
-
-  const [optionId, setOptionId] = useState(() => (featured ? highest(featured.options).id : ""));
+/** One cake on its plinth: size picker, price, "Add to cart". The entrance drives its cake with `refs`; other cakes just scale. */
+export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
+  product: Product;
+  id?: string;
+  eager?: boolean;
+  live?: boolean;      // the room is driving this cake
+  plain?: boolean;     // heading is the product's name and the sub-line its blurb (cakes after the first)
+  refs?: Pick<RoomRefs, "slot" | "cake" | "turn" | "dim">;
+  onPick?: (p: RoomPick) => void;
+}) {
+  const { addToCart } = useStore();
+  const [optionId, setOptionId] = useState(() => highest(product.options).id);
   const [added, setAdded] = useState(0);
   const [lastInches, setLastInches] = useState<number | undefined>(undefined);
 
   // If the owner edits the cake so the chosen size is gone, fall back to the highest-priced one.
-  const option = featured ? (featured.options.find((o) => o.id === optionId) ?? highest(featured.options)) : undefined;
-  const inches = option ? inchesOf(option.label) : undefined;
+  const option = product.options.find((o) => o.id === optionId) ?? highest(product.options);
+  const inches = inchesOf(option.label);
 
   useEffect(() => {
     if (inches !== undefined) setLastInches(inches);
@@ -55,19 +59,97 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
     return () => clearTimeout(t);
   }, [added]);
 
-  const closed = ordersClosed(delivery.deadline);
-  const fees = delivery.bands.map((b) => b.fee);
-  const plain = !featured || !option;
-
   const add = (e: MouseEvent<HTMLButtonElement>) => {
-    if (!featured || !option) return;
-    addToCart(featured.id, option.id);
+    addToCart(product.id, option.id);
     flyToCart(e.currentTarget);
     setAdded((n) => n + 1);
   };
 
-  const anyInches = featured ? featured.options.some((o) => inchesOf(o.label) !== undefined) : false;
-  const shownInches = inches ?? lastInches ?? (featured ? inchesOf(highest(featured.options).label) : undefined);
+  // The room reads the current pick every frame, so report it on every render.
+  onPick?.({ scale: scaleOf(product, option), loaf: frameFor(product, option) === "loaf", turns: photoFor(product, option)?.topDown === true });
+
+  const anyInches = product.options.some((o) => inchesOf(o.label) !== undefined);
+  const shownInches = inches ?? lastInches ?? inchesOf(highest(product.options).label);
+
+  return (
+    <div className="wrap duo cakeroom" id={id}>
+      <div>
+        <p className="eyebrow">{copy.cakes.eyebrow}</p>
+        <h2>{plain ? product.name : copy.cakes.title(product)}</h2>
+        <p className="cakeroom__sub">{plain ? product.blurb : copy.cakes.sub(product)}</p>
+        {product.options.length > 1 && (
+          <div
+            className="opts"
+            role="radiogroup"
+            aria-label="Size"
+            style={product.options.length > 3 ? { gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))" } : undefined}
+          >
+            {product.options.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                className="opt"
+                role="radio"
+                aria-checked={o.id === option.id}
+                onClick={() => setOptionId(o.id)}
+              >
+                <i style={outline(product, o)} />
+                <b>{o.label}</b>
+                <span className="num">{naira(o.price)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="buy">
+          <span className="price num" aria-live="polite">
+            <span key={option.id} className="price__v is-in"><Price amount={option.price} /></span>
+          </span>
+          <button type="button" className={"btn btn--primary" + (added ? " is-added" : "")} onClick={add}>
+            {added ? <>Added <Tick /></> : "Add to cart"}
+          </button>
+        </div>
+        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery or pickup day at checkout.</p>
+      </div>
+      <div className="plinthcol">
+        <div className="plinth" style={{ "--s": scaleOf(product, option) } as CSSProperties}>
+          {anyInches && (
+            <span ref={refs?.dim as RefObject<HTMLSpanElement> | undefined} className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
+          )}
+          <div className="plinth__ring">
+            <div ref={refs?.slot as RefObject<HTMLDivElement> | undefined} className="plinth__slot">
+              <Cake
+                ref={refs?.cake as RefObject<HTMLDivElement> | undefined}
+                turnRef={refs?.turn}
+                live={live}
+                product={product}
+                option={option}
+                eager={eager}
+                sizes="(min-width: 900px) 29rem, 60vw"
+                alt={product.name + (product.options.length > 1 ? ", " + option.label : "")}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="placard">
+          <b>{product.name}</b>
+          <i>{product.blurb}</i>
+          {copy.placardLine}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The top of the shop: the hero and the cake room share one wall and one lamp. */
+export function Entrance({ featured, loading }: { featured?: Product; loading?: boolean }) {
+  const { products, delivery } = useStore();
+  const visible = products.filter((p) => p.visible);
+  const hasCakes = visible.some((p) => p.category === "Cakes");
+  const hasHampers = visible.some((p) => p.category !== "Cakes");
+
+  const closed = ordersClosed(delivery.deadline);
+  const fees = delivery.bands.map((b) => b.fee);
+  const plain = !featured;
 
   // The room: the lamp, the travelling cake, the dust. The hook writes inline styles only; the classes are rendered here.
   const room = useRef<HTMLElement>(null);
@@ -80,9 +162,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
   const turn = useRef<HTMLImageElement>(null);
   const dim = useRef<HTMLSpanElement>(null);
   const pick = useRef<RoomPick>({ scale: 1, loaf: false, turns: false });
-  pick.current = featured && option
-    ? { scale: scaleOf(featured, option), loaf: frameFor(featured, option) === "loaf", turns: photoFor(featured, option)?.topDown === true }
-    : { scale: 1, loaf: false, turns: false };
+  if (!featured) pick.current = { scale: 1, loaf: false, turns: false };
   const { live, travel } = useRoom(
     { room, lamp, canvas, h1, heroSlot, slot, cake, turn, dim },
     pick,
@@ -154,72 +234,15 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
         )}
       </div>
 
-      {featured && option && (
-        <div className="wrap duo cakeroom" id="Cakes">
-          <div>
-            <p className="eyebrow">{copy.cakes.eyebrow}</p>
-            <h2>{copy.cakes.title(featured)}</h2>
-            <p className="cakeroom__sub">{copy.cakes.sub(featured)}</p>
-            {featured.options.length > 1 && (
-              <div
-                className="opts"
-                role="radiogroup"
-                aria-label="Size"
-                style={featured.options.length > 3 ? { gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))" } : undefined}
-              >
-                {featured.options.map((o) => (
-                  <button
-                    key={o.id}
-                    type="button"
-                    className="opt"
-                    role="radio"
-                    aria-checked={o.id === option.id}
-                    onClick={() => setOptionId(o.id)}
-                  >
-                    <i style={outline(featured, o)} />
-                    <b>{o.label}</b>
-                    <span className="num">{naira(o.price)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="buy">
-              <span className="price num" aria-live="polite">
-                <span key={option.id} className="price__v is-in"><Price amount={option.price} /></span>
-              </span>
-              <button type="button" className={"btn btn--primary" + (added ? " is-added" : "")} onClick={add} disabled={loading}>
-                {added ? <>Added <Tick /></> : "Add to cart"}
-              </button>
-            </div>
-            <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery or pickup day at checkout.</p>
-          </div>
-          <div className="plinthcol">
-            <div className="plinth" style={{ "--s": scaleOf(featured, option) } as CSSProperties}>
-              {anyInches && (
-                <span ref={dim} className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
-              )}
-              <div className="plinth__ring">
-                <div ref={slot} className="plinth__slot">
-                  <Cake
-                    ref={cake}
-                    turnRef={turn}
-                    live={live}
-                    product={featured}
-                    option={option}
-                    eager
-                    sizes="(min-width: 900px) 29rem, 60vw"
-                    alt={featured.name + (featured.options.length > 1 ? ", " + option.label : "")}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="placard">
-              <b>{featured.name}</b>
-              <i>{featured.blurb}</i>
-              {copy.placardLine}
-            </div>
-          </div>
-        </div>
+      {featured && (
+        <CakeRoom
+          product={featured}
+          id="Cakes"
+          eager
+          live={live}
+          refs={{ slot, cake, turn, dim }}
+          onPick={(p) => { pick.current = p; }}
+        />
       )}
     </section>
   );

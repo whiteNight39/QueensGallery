@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { flyToCart } from "../components/cartFx";
 import { ProductArt } from "../components/Art";
 import type { Product } from "../data";
-import { Entrance } from "../components/Entrance";
+import { CakeRoom, Entrance } from "../components/Entrance";
 import { WhatsAppUs } from "../components/Contact";
 import { naira } from "../format";
 import { useStore } from "../store";
@@ -78,7 +78,9 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
 export function Shop() {
   const { products } = useStore();
   const visible = products.filter((p) => p.visible);
-  const featured = visible.find((p) => p.category === "Cakes");
+  const cakes = visible.filter((p) => p.category === "Cakes");
+  const featured = cakes[0];
+  const moreCakes = cakes.slice(1);
   // Cakes live in the entrance room; the other shelves keep their old look until Task 2.6.
   const groups = (["Hampers"] as const)
     .map((cat) => ({ cat, items: visible.filter((p) => p.category !== "Cakes") }))
@@ -95,6 +97,14 @@ export function Shop() {
           <li><span className="steps__n">3</span><p><b>We bake and deliver</b>on the day you pick</p></li>
         </ol>
       </section>
+
+      {moreCakes.length > 0 && (
+        <section className="room room--2 sec">
+          <div className="room__wall" />
+          <div className="room__vig" />
+          {moreCakes.map((p) => <CakeRoom key={p.id} product={p} plain />)}
+        </section>
+      )}
 
       {groups.map((g) => (
         <section key={g.cat} id={g.cat} className="wrap shelf">
