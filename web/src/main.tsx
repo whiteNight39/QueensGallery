@@ -3,9 +3,8 @@ import { createRoot } from "react-dom/client";
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { CartDrawer } from "./components/CartDrawer";
 import { Logomark } from "./components/Brand";
-import { ModeButton } from "./components/ModeButton";
 import { OfflineNote } from "./components/OfflineNote";
-import { AddedToast, CartFab, DemoBanner, SiteFooter, SiteHeader } from "./components/SiteHeader";
+import { AddedToast, CartFab, DemoBanner, SeasonBar, SiteFooter, SiteHeader } from "./components/SiteHeader";
 import { Checkout } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
@@ -31,8 +30,8 @@ function ScrollToTop() {
 function ShopLayout() {
   return (
     <>
-      <ModeButton /> {/* temporary: Task 2.1 moves it into the header */}
       <DemoBanner />
+      <SeasonBar />
       <SiteHeader />
       <OfflineNote />
       <Outlet />

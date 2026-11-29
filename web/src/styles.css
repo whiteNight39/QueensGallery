@@ -22,11 +22,7 @@
 .icon-btn { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 0.2rem 0.5rem; color: var(--muted); border-radius: 8px; }
 .icon-btn:hover { color: var(--ink); background: var(--cream); }
 
-/* Header */
-.demo-banner { background: var(--ink); color: #f1e7dc; font-size: 0.82rem; text-align: center; padding: 0.45rem 16px; }
-.demo-banner a { color: var(--gold); font-weight: 600; text-decoration: none; margin-left: 0.25rem; white-space: nowrap; }
-.site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-.site-header__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+/* Header (the shop header, banner and footer are in styles/shop.css; the admin still uses .brand) */
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); }
 .brand--center { justify-content: center; width: 100%; margin-bottom: 1.25rem; }
 .brand__mark {
@@ -36,16 +32,6 @@
 .brand--small .brand__mark { width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
 .brand__name { display: block; font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.1; }
 .brand__tag { display: block; font-size: 0.75rem; color: var(--muted); }
-.cart-btn {
-  display: inline-flex; align-items: center; gap: 0.45rem; position: relative;
-  border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 0.5rem 0.95rem; font-weight: 600; font-size: 0.92rem;
-}
-.cart-btn:hover { border-color: var(--cranberry); color: var(--cranberry); }
-.cart-btn__count {
-  background: var(--cranberry); color: #fff; font-size: 0.72rem; min-width: 20px; height: 20px; padding: 0 6px;
-  border-radius: 999px; display: grid; place-items: center;
-}
-
 /* Hero */
 .hero {
   background:
@@ -104,10 +90,6 @@
 .peek { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0.75rem; padding: 0; }
 .peek li { font-size: 0.8rem; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem; }
 .bulk-note { margin: -0.4rem 0 1rem; font-size: 0.92rem; color: var(--muted); }
-.wa-link { color: var(--pine); font-weight: 600; }
-.wa-link--pending { text-decoration: underline dotted; cursor: help; }
-.contact-lines { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
-.contact-lines a { color: var(--cranberry); font-weight: 600; }
 .contents { margin: 0 0 1rem; font-size: 0.9rem; border-top: 1px dashed var(--line); padding-top: 0.75rem; }
 .contents summary { cursor: pointer; font-weight: 600; color: var(--pine); }
 .contents ul { columns: 2; column-gap: 1.25rem; padding-left: 1.1rem; margin: 0.6rem 0 0; color: var(--muted); }
@@ -154,8 +136,6 @@
   .cart-fab, .toast, .toast.is-shown { transition: opacity 0.2s, visibility 0s; }
 }
 
-/* Footer */
-.site-footer { margin-top: 72px; padding: 36px 0 48px; border-top: 1px solid var(--line); background: var(--paper); font-size: 0.92rem; }
 
 /* Cart drawer */
 .scrim { position: fixed; inset: 0; background: rgba(42, 29, 26, 0.4); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40; }
@@ -364,7 +344,6 @@ legend + * { clear: both; }
   .delivery-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .site-footer { padding-bottom: 104px; } /* room for the floating cart */
   .steps { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: -22px; }
   .steps > div { padding: 10px 8px; flex-direction: column; text-align: center; gap: 4px; }
   .steps p { font-size: 0.8rem; line-height: 1.25; }
