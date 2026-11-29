@@ -6,7 +6,6 @@
 .block { display: block; }
 .center { text-align: center; display: block; }
 .error { color: #b3261e; }
-.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); margin-bottom: 0.5rem; }
 .lead { font-size: 1.1rem; }
 .back { display: inline-block; margin: 0 0 1rem; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
 .back:hover { color: var(--cranberry); }
@@ -32,26 +31,6 @@
 .brand--small .brand__mark { width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
 .brand__name { display: block; font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.1; }
 .brand__tag { display: block; font-size: 0.75rem; color: var(--muted); }
-/* Hero */
-.hero {
-  background:
-    radial-gradient(circle at 85% 20%, rgba(200, 150, 62, 0.25), transparent 40%),
-    radial-gradient(circle at 10% 90%, rgba(47, 74, 58, 0.35), transparent 45%),
-    var(--cranberry);
-  color: #fff; padding: 64px 0 56px; position: relative; overflow: hidden;
-}
-.hero::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
-  background-image: radial-gradient(#fff 1px, transparent 1.4px), radial-gradient(#fff 1px, transparent 1.2px);
-  background-size: 90px 90px, 130px 130px; background-position: 10px 20px, 60px 70px;
-}
-.hero__inner { position: relative; z-index: 1; max-width: 720px; margin-left: max(16px, calc((100% - 1120px) / 2)); margin-right: 16px; }
-.hero .eyebrow { color: #f0cf8f; }
-.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 700; }
-.hero__lead { font-size: 1.1rem; opacity: 0.92; max-width: 34em; }
-.hero__cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem; }
-.hero__notes { display: flex; flex-wrap: wrap; gap: 8px; }
-.hero__note { display: inline-block; font-size: 0.88rem; background: rgba(0, 0, 0, 0.2); padding: 0.35rem 0.8rem; border-radius: 999px; margin: 0; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: -28px; position: relative; z-index: 2; }
 .steps > div {
@@ -95,7 +74,6 @@
 .contents ul { columns: 2; column-gap: 1.25rem; padding-left: 1.1rem; margin: 0.6rem 0 0; color: var(--muted); }
 .contents li { break-inside: avoid; margin-bottom: 0.2rem; }
 .card__buy { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; }
-.price { font-family: var(--display); font-size: 1.45rem; font-weight: 600; color: var(--cranberry-dark); }
 
 /* Added to cart: floating cart, flying dot, toast */
 .cart-fab {
@@ -355,9 +333,6 @@ legend + * { clear: both; }
   .card--wide .card__title { font-size: 1.2rem; }
   .table-wrap { display: none; }
   .order-cards { display: block; }
-  .hero { padding: 32px 0 44px; }
-  .hero__lead { font-size: 1rem; }
-  .hero__cta { margin: 1rem 0; }
   .contents ul { columns: 1; }
   .editor { grid-template-columns: 1fr; }
   .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }

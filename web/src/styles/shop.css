@@ -37,3 +37,112 @@
 .foot .contact-lines a, .foot .wa-link { color: var(--yellow); font-weight: 600; display: inline-block; padding-block: 0.65rem; }
 .foot__base { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid rgba(253, 244, 235, 0.18); width: 100%; display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; justify-content: space-between; font-size: 0.84rem; color: rgba(253, 244, 235, 0.7); }
 @media (max-width: 640px) { .foot__in { padding-bottom: 104px; } } /* room for the floating cart */
+
+/* ---------- rooms ---------- */
+.room { position: relative; isolation: isolate; overflow: clip; }
+.room__wall { position: absolute; inset: 0; z-index: -4; background: var(--room); }
+.room--2 .room__wall { background: var(--room-2); }
+.room__wall::after { content: ""; position: absolute; inset: 0; background: var(--pat); -webkit-mask: var(--tile) 0 0 / 57px 76.2px; mask: var(--tile) 0 0 / 57px 76.2px; }
+.room__vig { position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: var(--vig); }
+.room__grain { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+:root[data-mode="day"] .room__grain, :root[data-fx="lite"] .room__grain { display: none; }
+/* the lamp: one light that follows the pointer, and otherwise follows the cake. Moved with transform only. */
+.lamp { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: -3; pointer-events: none; will-change: transform; }
+.lamp__glow { position: absolute; left: 0; top: 0; width: clamp(36rem, 84vw, 76rem); aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, var(--light), var(--light-far) 45%, transparent 72%); }
+.lamp__cone { position: absolute; left: -24rem; top: -58rem; width: 48rem; height: 66rem; background: linear-gradient(180deg, var(--cone), transparent 82%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(22px); }
+:root[data-fx="lite"] .lamp__cone { display: none; }
+.motes { position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; z-index: -2; pointer-events: none; }
+:root[data-fx="lite"] .motes { display: none; }
+
+/* ---------- hero ---------- */
+.entrance { padding-top: var(--head-h); }
+.duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.hero { min-height: min(100svh - 150px, 760px); padding-block: clamp(1.4rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
+.hero__script { font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); text-shadow: 0 0 26px color-mix(in srgb, var(--script-c) 45%, transparent); }
+:root[data-mode="day"] .hero__script { text-shadow: none; }
+.hero h1 { font-size: min(7rem, 7.7vw); line-height: 0.9; margin-top: 0.7rem; }
+.hero h1 span { display: block; }
+.hero__lead { max-width: 30rem; margin-top: 1.4rem; font-size: 1.12rem; color: var(--muted); }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+.facts-row { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.facts-row dt { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; }
+.facts-row dd { font-weight: 700; }
+.hero__art { display: grid; justify-items: center; }
+.slot { width: min(100%, 29rem); aspect-ratio: 1; }
+/* the headline catches the lamp (pointer devices, full effects only) */
+@media (hover: hover) and (min-width: 900px) {
+  :root[data-fx="full"] .hero h1 { background: radial-gradient(46rem circle at var(--hx, 80%) var(--hy, 40%), var(--h-lit), var(--h-dim) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+@media (forced-colors: active) { .hero h1 { background: none !important; -webkit-text-fill-color: currentColor !important; } }
+
+/* the cake: a round object under a light, not a flat photo */
+.cake { position: relative; width: 100%; aspect-ratio: 1; perspective: 900px; transform: scale(var(--s, 1)); transition: transform 0.7s var(--spring); }
+.cake.is-live { transform-origin: 0 0; transition: none; will-change: transform; }
+.cake__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(var(--ty, 0) * -8deg)) rotateY(calc(var(--tx, 0) * 8deg)); }
+.cake__shadow { position: absolute; left: 7%; right: 7%; bottom: -12%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, var(--cake-shadow), transparent); transform: translateX(calc(var(--tx, 0) * -18px)); }
+.cake__img, .cake__sheen, .cake__rim { position: absolute; inset: 0; border-radius: 50%; transition: border-radius 0.5s var(--ease); }
+.cake__img { overflow: hidden; }
+.cake__img:not(.is-in) { background: var(--sk); }
+.cake__img.is-off { background: var(--maroon); }
+.cake__img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+.cake__img.is-in > .roundimg { opacity: 1; }
+.cake.is-loaf .cake__img > .loafimg { opacity: 1; }
+.cake.is-loaf .cake__img > .roundimg { opacity: 0; }
+.cake.is-loaf .cake__img, .cake.is-loaf .cake__sheen, .cake.is-loaf .cake__rim { border-radius: 20%; }
+.cake__sheen { background: radial-gradient(circle at calc(50% + var(--tx, 0) * 30%) calc(30% + var(--ty, 0) * 28%), rgba(255, 246, 214, 0.26), rgba(255, 246, 214, 0) 42%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(10, 2, 4, 0.34) 100%); pointer-events: none; }
+.cake__rim { box-shadow: inset 0 0 0 1.5px var(--rim); pointer-events: none; }
+.is-travel .hero__art .cake { visibility: hidden; }
+
+/* ---------- the cake room ---------- */
+.cakeroom { padding-block: clamp(1rem, 3vw, 3rem) clamp(3.5rem, 7vw, 6rem); scroll-margin-top: calc(0px + var(--head-h)); }
+.cakeroom h2 { margin-top: 0.6rem; }
+.cakeroom__sub { margin-top: 1rem; max-width: 27rem; font-size: 1.1rem; color: var(--muted); }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 1.8rem; max-width: 30rem; }
+.opt { border: 1.5px solid var(--line-strong); border-radius: 18px; padding: 0.9rem 0.4rem 0.8rem; min-height: 112px; display: grid; justify-items: center; align-content: end; gap: 0.15rem; background: color-mix(in srgb, var(--text) 3%, transparent); transition: border-color 0.25s, background-color 0.3s, box-shadow 0.4s, transform 0.2s var(--ease); }
+.opt:active { transform: scale(0.96); }
+.opt i { display: block; border: 1.5px solid currentColor; border-radius: 50%; margin-bottom: 0.4rem; transition: background-color 0.3s, border-color 0.3s; }
+.opt b { font-weight: 700; }
+.opt span { font-size: 0.9rem; color: var(--muted); }
+.opt[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 40px -10px color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.opt[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+.buy { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1.3rem; border-top: 1px solid var(--line); max-width: 30rem; }
+.price { font-family: var(--display); font-size: clamp(2.2rem, 1.9rem + 1.4vw, 3.1rem); line-height: 1.05; color: var(--price); overflow: hidden; display: inline-block; }
+.price__v { display: inline-block; }
+.price__v.is-in { animation: roll 0.45s var(--ease); }
+@keyframes roll { from { transform: translateY(70%); opacity: 0; } }
+.plinthcol { display: grid; justify-items: center; }
+.plinth { position: relative; width: min(100%, 29rem); aspect-ratio: 1; display: grid; place-items: center; }
+.plinth__ring { width: 86%; aspect-ratio: 1; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--script-c) 45%, transparent); display: grid; place-items: center; }
+.plinth__slot { width: 78%; aspect-ratio: 1; }
+.dim { position: absolute; top: 0; left: 50%; width: calc(var(--s, 1) * 67%); transform: translateX(-50%); text-align: center; font-size: 0.86rem; font-weight: 700; color: var(--script-c); white-space: nowrap; transition: width 0.6s var(--spring), opacity 0.3s; }
+.dim::after { content: ""; display: block; height: 7px; margin-top: 3px; border: solid currentColor; border-width: 0 1.5px; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat; }
+.dim.is-off, .dim.is-wait { opacity: 0; }
+.placard { background: var(--paper); color: var(--ink); padding: 0.8rem 1rem; border-radius: 3px; font-size: 0.84rem; line-height: 1.4; max-width: 17rem; box-shadow: var(--shadow); transform: rotate(-1.2deg); margin-top: 1.8rem; }
+.placard b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1.15; margin-bottom: 0.2rem; }
+.placard i { font-style: normal; color: #6b5055; display: block; }
+
+/* the entrance without a cake, and the lamp at rest (Task 2.3 measures real positions when there is a cake) */
+.hero--plain { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: clamp(3rem, 7vw, 5rem); }
+.entrance .lamp { left: 72%; top: 24rem; }
+.entrance--plain .lamp { left: 78%; top: 14rem; }
+
+/* entrance: small screens */
+@media (max-width: 899px) {
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; padding-bottom: 0.5rem; }
+  .hero h1 { font-size: min(14.4vw, 6.6rem); }
+  .hero__art { display: none; }
+  .cakeroom > :first-child { order: 2; }
+  .cakeroom { padding-top: 1.6rem; }
+  .cakeroom h2 { font-size: clamp(2rem, 8vw, 3rem); }
+  .cakeroom__sub, .placard { display: none; }
+  .plinth { width: min(78vw, 24rem); }
+  .opts, .buy { max-width: none; }
+  .entrance .lamp { left: 50%; top: 34rem; }
+  .entrance--plain .lamp { left: 80%; top: 6rem; }
+}
+@media (max-width: 560px) {
+  .facts-row { gap: 0.6rem 1.4rem; }
+  .hero__cta .btn { flex: 1; padding: 0 1rem; }
+  .buy .btn { flex: 1; }
+}

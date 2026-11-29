@@ -2,8 +2,9 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { flyToCart } from "../components/cartFx";
 import { ProductArt } from "../components/Art";
 import type { Product } from "../data";
+import { Entrance } from "../components/Entrance";
 import { WhatsAppUs } from "../components/Contact";
-import { feeRange, longDate, naira, ordersClosed } from "../format";
+import { naira } from "../format";
 import { useStore } from "../store";
 
 const PEEK = 5;
@@ -75,37 +76,17 @@ function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
 }
 
 export function Shop() {
-  const { products, delivery } = useStore();
+  const { products } = useStore();
   const visible = products.filter((p) => p.visible);
-  const groups = (["Cakes", "Hampers"] as const)
-    .map((cat) => ({ cat, items: visible.filter((p) => p.category === cat) }))
+  const featured = visible.find((p) => p.category === "Cakes");
+  // Cakes live in the entrance room; the other shelves keep their old look until Task 2.6.
+  const groups = (["Hampers"] as const)
+    .map((cat) => ({ cat, items: visible.filter((p) => p.category !== "Cakes") }))
     .filter((g) => g.items.length);
 
   return (
     <main>
-      <section className="hero">
-        <div className="wrap hero__inner">
-          <p className="eyebrow">Christmas 2026</p>
-          <h1>Christmas with Queensgallery</h1>
-          <p className="hero__lead">
-            Rich fruity Christmas cakes and generous hampers, baked to order and delivered to your door or theirs, anywhere in Ile-Ife.
-          </p>
-          <div className="hero__cta">
-            <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
-            <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
-          </div>
-          <div className="hero__notes">
-            {delivery.deadline && (
-              <p className="hero__note">
-                {ordersClosed(delivery.deadline)
-                  ? `Orders closed on ${longDate(delivery.deadline)}`
-                  : `Order by ${longDate(delivery.deadline)} for Christmas`}
-              </p>
-            )}
-            <p className="hero__note">Ife delivery {feeRange(delivery.bands.map((b) => b.fee))} &middot; free pickup</p>
-          </div>
-        </div>
-      </section>
+      <Entrance featured={featured} loading={false} />
 
       <section className="steps wrap">
         <div><span className="steps__n">1</span><p><strong>Choose</strong><span className="steps__more"> a cake or hamper</span></p></div>
@@ -125,7 +106,7 @@ export function Shop() {
         </section>
       ))}
 
-      {groups.length === 0 && (
+      {visible.length === 0 && (
         <section className="wrap shelf"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
       )}
     </main>
