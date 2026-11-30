@@ -5,6 +5,7 @@ import { calm } from "../fx";
 import { longDate, ordersClosed } from "../format";
 import { SHOW_STAND_IN_CREDIT } from "../photos";
 import { copy } from "../season";
+import { christmasCountdown, XMAS } from "../xmas";
 import { BagIcon, LockIcon, Wordmark, WordmarkStacked } from "./Brand";
 import { ContactLines } from "./Contact";
 import { ModeButton } from "./ModeButton";
@@ -24,13 +25,24 @@ export function SeasonBar() {
   let first: ReactNode = null;
   if (closed) first = <>Orders closed on <strong>{longDate(delivery.deadline!)}</strong></>;
   else if (copy.barPrefix !== null && delivery.deadline) first = <>{copy.barPrefix} <strong>{longDate(delivery.deadline)}</strong></>;
+  const countdown = XMAS ? christmasCountdown() : null;
   return (
-    <div className="season">
+    <div className={"season" + (countdown ? " season--count" : "")}>
       <div className="wrap season__in">
         {first && <span>{first}</span>}
+        {countdown && <span className="season__count"><StarIcon />{countdown}</span>}
         <span>Delivery across Ile-Ife, or free pickup</span>
       </div>
     </div>
+  );
+}
+
+/** A small four-pointed star for the countdown. */
+function StarIcon() {
+  return (
+    <svg className="season__star" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M8 0.5C8.6 5.2 10.8 7.4 15.5 8C10.8 8.6 8.6 10.8 8 15.5C7.4 10.8 5.2 8.6 0.5 8C5.2 7.4 7.4 5.2 8 0.5Z" fill="currentColor" />
+    </svg>
   );
 }
 

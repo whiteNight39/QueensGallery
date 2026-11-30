@@ -29,6 +29,11 @@
   --focus: #fffd98; --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
   --sk: rgba(253, 244, 235, 0.07); --sk-hi: rgba(253, 244, 235, 0.15);
   --head-bg: rgba(20, 6, 10, 0.94);
+  /* Christmas dressing (src/xmas): pine, bauble red, bell gold, fairy-light glow, snow */
+  --xm-pine-d: #0b2a1f; --xm-pine: #154532; --xm-pine-l: #276446; --xm-pine-hi: #5f9466; --xm-stem: #3d2418;
+  --xm-red-d: #5a0912; --xm-red: #b01522; --xm-red-hi: #f06a55;
+  --xm-gold-d: #7a5418; --xm-gold: #d6a648; --xm-gold-hi: #fff1bf;
+  --xm-bulb: #ffe7a8; --xm-glow: rgba(255, 206, 120, 0.55); --xm-snow: rgba(255, 250, 240, 0.9);
 }
 :root[data-mode="day"] {
   color-scheme: light;
@@ -48,6 +53,12 @@
   --focus: #386150; --shadow: 0 30px 50px -30px rgba(58, 17, 25, 0.45);
   --sk: rgba(83, 32, 41, 0.07); --sk-hi: rgba(83, 32, 41, 0.14);
   --head-bg: rgba(253, 244, 235, 0.95);
+  --xm-pine-d: #103a2a; --xm-pine: #1d5a3e; --xm-pine-l: #357a50; --xm-pine-hi: #7fb27a; --xm-stem: #5a3a26;
+  --xm-red-d: #6a0b14; --xm-red: #c41a25; --xm-red-hi: #f47a62;
+  --xm-gold-d: #85601c; --xm-gold: #d4a23f; --xm-gold-hi: #fff0b5;
+  --xm-bulb: #ffd977; --xm-glow: rgba(240, 168, 50, 0.5);
+  /* day snow: icy blue (the owner's pick, 30 Nov 2026) */
+  --xm-snow: #d3e6f5; --xm-snow-edge: #94b9da;
 }
 
 @font-face { font-family: "Raffin"; font-weight: 400; font-style: normal; font-display: swap;

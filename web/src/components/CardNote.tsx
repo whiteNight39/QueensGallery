@@ -9,11 +9,12 @@ interface CardNoteProps {
   mark?: boolean; // show the logomark in the foot; default true
   style?: React.CSSProperties;
   "aria-hidden"?: boolean;
+  children?: React.ReactNode; // decoration laid on the card (it turns with it)
 }
 
 /** The paper gift card: script message, small foot line, logomark. */
 export const CardNote = forwardRef<HTMLDivElement, CardNoteProps>(function CardNote(
-  { message, foot, className, msgClassName, mark = true, style, "aria-hidden": ariaHidden },
+  { message, foot, className, msgClassName, mark = true, style, "aria-hidden": ariaHidden, children },
   ref,
 ) {
   const cls = ["note", message.length > 120 ? "note--long" : "", className].filter(Boolean).join(" ");
@@ -26,6 +27,7 @@ export const CardNote = forwardRef<HTMLDivElement, CardNoteProps>(function CardN
         <span>{foot}</span>
         {mark && <Logomark />}
       </div>
+      {children}
     </div>
   );
 });

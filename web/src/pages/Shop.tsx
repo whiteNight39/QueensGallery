@@ -12,6 +12,7 @@ import { YEAR_ROUND } from "../photos";
 import { copy, SHOW_YEAR_ROUND } from "../season";
 import { useReady } from "../loading";
 import { useStore } from "../store";
+import { Xmas } from "../xmas";
 
 /** A section's eyebrow, heading and line. Calls useSeen itself so its element exists when the effect runs. */
 function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) {
@@ -54,7 +55,9 @@ function GiftSection({ target }: { target: string }) {
             style={{ "--tilt": "-5deg" } as React.CSSProperties}
             message="Merry Christmas, Mummy. With love from all of us in Lagos."
             foot="Your message, on a card in the box"
-          />
+          >
+            <Xmas part="holly" />
+          </CardNote>
         </div>
       </div>
     </section>
@@ -190,6 +193,7 @@ export function Shop() {
         <section className="room room--2 sec" id="Hampers">
           <div className="room__wall" aria-hidden="true" />
           <div className="room__vig" aria-hidden="true" />
+          <Xmas part="hampers" />
           <div className="wrap">
             <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
             <div className="hampers">{hampers.map((p) => <HamperCard key={p.id} product={p} />)}</div>
