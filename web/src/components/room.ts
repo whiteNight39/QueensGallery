@@ -1,6 +1,8 @@
 import { useEffect, useState, type MutableRefObject, type RefObject } from "react";
 import { dropToLite, useFx } from "../fx";
 import { getMode } from "../mode";
+import { XMAS } from "../xmas";
+import { drawSnow, makeSnow, type Snow } from "../xmas/snow";
 
 export interface RoomRefs {
   room: RefObject<HTMLElement>; // the .entrance section
@@ -48,6 +50,7 @@ export function useRoom(refs: RoomRefs, pick: MutableRefObject<RoomPick>, setupK
     let L: { x: number; y: number } | null = null, ptr: { x: number; y: number } | null = null, ptrAt = -1e9;
     let tx = 0, ty = 0, raf = 0, onScreen = true, rt = 0;
     let dust: Speck[] = [], ctx: CanvasRenderingContext2D | null = null, ctxOf: HTMLCanvasElement | null = null;
+    let snow: Snow | null = null; // in the Christmas season the dust is snow (src/xmas)
 
     // Every element this run wrote a style on, so the cleanup can undo it even if React has swapped a ref meanwhile.
     const wrote = { cake: new Set<HTMLElement>(), turn: new Set<HTMLElement>(), lamp: new Set<HTMLElement>(), dim: new Set<HTMLElement>(), h1: new Set<HTMLElement>() };
@@ -147,7 +150,7 @@ export function useRoom(refs: RoomRefs, pick: MutableRefObject<RoomPick>, setupK
       if (++gN >= 50) { gDone = true; if (gSum / gN > 30) dropToLite(); }
     }
 
-    // The dust. The canvas is sticky, so its place and the room's are read here: the only layout reads in the loop.
+    // The dust (snow in the season). The canvas is sticky, so its place and the room's are read here: the only layout reads in the loop.
     function motes(now: number) {
       const cv = refs.canvas.current, room = refs.room.current;
       if (!cv || !room || !L) return;
@@ -155,9 +158,15 @@ export function useRoom(refs: RoomRefs, pick: MutableRefObject<RoomPick>, setupK
       if (!w) return;
       if (cv !== ctxOf) { ctxOf = cv; ctx = cv.getContext("2d"); }
       if (!ctx) return;
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dust = Array.from({ length: Math.min(70, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.5 + Math.random() * 1.6, s: 0.08 + Math.random() * 0.25, p: Math.random() * 6 })); }
-      ctx.clearRect(0, 0, w, h);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; snow = null; dust = Array.from({ length: Math.min(70, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.5 + Math.random() * 1.6, s: 0.08 + Math.random() * 0.25, p: Math.random() * 6 })); }
       const r = room.getBoundingClientRect(), lx = L.x + r.left - c.left, ly = L.y + r.top - c.top, R = Math.min(w, h) * 0.55;
+      if (XMAS) {
+        const day = getMode() === "day";
+        if (!snow || snow.day !== day) snow = makeSnow(w, h, day);
+        drawSnow(ctx, snow, w, h, now, lx, ly, R);
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = getMode() === "day" ? "#a8842f" : "#fff6cf";
       for (const d of dust) {
         d.y -= d.s; d.x += Math.sin(now / 1600 + d.p) * 0.16; if (d.y < -4) { d.y = h + 4; d.x = Math.random() * w; }

@@ -7,6 +7,12 @@
 .season__in { display: flex; justify-content: space-between; gap: 1rem; min-height: 36px; align-items: center; }
 .season strong { font-weight: 700; }
 @media (max-width: 640px) { .season__in span:last-child:not(:first-child) { display: none; } .season__in { justify-content: center; } }
+/* the Christmas countdown (src/xmas): between the two lines; on phones under the first, both centred */
+.season__count { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
+.season__star { width: 0.8em; height: 0.8em; flex: none; color: var(--xm-gold); }
+:root[data-mode="day"] .season__star { color: var(--yellow); }
+@media (max-width: 640px) { .season--count .season__in { flex-wrap: wrap; gap: 0 1rem; padding-block: 0.35rem; text-align: center; } }
+@media (min-width: 641px) and (max-width: 1023px) { .season--count .season__in span:last-child:not(:first-child) { display: none; } }
 .head { position: sticky; top: 0px; z-index: 40; height: var(--head-h); transition: background-color 0.3s, box-shadow 0.3s; }
 .head--over { margin-bottom: calc(var(--head-h) * -1); }
 .head.is-stuck, .head--solid { background: var(--head-bg); box-shadow: 0 1px 0 var(--line); }

@@ -9,6 +9,7 @@ import { Frame } from "./Frame";
 import { useSeen } from "./motion";
 import { Price } from "./Price";
 import { Skel } from "./Skel";
+import { Xmas } from "../xmas";
 
 const PEEK = 5;
 
@@ -49,6 +50,7 @@ export function HamperCard({ product }: { product: Product }) {
         <Frame product={product} option={option} shape="arch" className="arch" sizes="(min-width: 900px) 24rem, 64vw">
           <i className="arch__beam" aria-hidden="true" />
         </Frame>
+        <Xmas part="bow" />
         {contents && <span className="tag">{contents.length} items inside</span>}
       </div>
       <div className="hamper__body">

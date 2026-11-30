@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import type { Product, ProductOption } from "../data";
 import { calm } from "../fx";
 import { feeRange, longDate, naira, ordersClosed } from "../format";
 import { frameFor, inchesOf, photoFor, scaleOf } from "../photos";
 import { copy } from "../season";
 import { useStore } from "../store";
+import { Xmas } from "../xmas";
 import { Tick } from "./Brand";
 import { Cake } from "./Cake";
 import { flyToCart } from "./cartFx";
@@ -32,7 +33,7 @@ function outline(product: Product, o: ProductOption): CSSProperties {
 }
 
 /** One cake on its plinth: size picker, price, "Add to cart". The entrance drives its cake with `refs`; other cakes just scale. */
-export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
+export function CakeRoom({ product, id, eager, live, plain, refs, onPick, decor }: {
   product: Product;
   id?: string;
   eager?: boolean;
@@ -40,6 +41,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
   plain?: boolean;     // heading is the product's name and the sub-line its blurb (cakes after the first)
   refs?: Pick<RoomRefs, "slot" | "cake" | "turn" | "dim">;
   onPick?: (p: RoomPick) => void;
+  decor?: ReactNode;    // seasonal dressing round the plinth, drawn behind the cake
 }) {
   const { addToCart } = useStore();
   const [optionId, setOptionId] = useState(() => highest(product.options).id);
@@ -114,6 +116,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
       </div>
       <div className="plinthcol">
         <div className="plinth" style={{ "--s": scaleOf(product, option) } as CSSProperties}>
+          {decor}
           {anyInches && shownInches !== undefined && (
             <span ref={refs?.dim as RefObject<HTMLSpanElement> | undefined} className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
           )}
@@ -238,6 +241,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
       <div className="room__vig" aria-hidden="true" />
       <div className="room__grain" aria-hidden="true" />
       <canvas ref={canvas} className="motes" aria-hidden="true" />
+      <Xmas part="hero" />
 
       <div className={"wrap duo hero" + (plain ? " hero--plain" : "")}>
         <div className="hero__text">
@@ -277,6 +281,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
             </div>
           </div>
         )}
+        {featured && <Xmas part="tree" />}
       </div>
 
       {loading && !featured && <CakeRoomSkeleton />}
@@ -288,6 +293,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
           live={live}
           refs={{ slot, cake, turn, dim }}
           onPick={(p) => { pick.current = p; }}
+          decor={<Xmas part="plinth" />}
         />
       )}
     </section>
