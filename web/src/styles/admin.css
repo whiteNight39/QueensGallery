@@ -116,3 +116,36 @@
   .editor { grid-template-columns: minmax(0, 1fr); }
   .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }
 }
+
+/* settings */
+.page__actions { display: flex; align-items: center; gap: 1rem; }
+.saved { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ok); font-weight: 600; font-size: 0.94rem; }
+.settings-error { color: var(--err); font-weight: 600; border-color: var(--err); }
+.delivery-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.delivery-grid > div { display: grid; gap: 16px; }
+.delivery-grid .panel { margin: 0; }
+.delivery-grid h2 { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+.delivery-grid .map-picker, .delivery-grid .map { margin-top: 0.9rem; }
+.skel-stack { display: grid; gap: 14px; margin-top: 1.2rem; }
+.bands { margin: 0.9rem 0 0.4rem; }
+.bands__head, .band-row { display: grid; grid-template-columns: 130px 150px 44px; gap: 8px; align-items: center; }
+.bands__head { font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+.band-row { margin-bottom: 8px; }
+.band-row input { font: 400 1rem/1.4 var(--body); min-height: 52px; width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }
+.band-row input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 25%, transparent); }
+.band-row .unit input { padding-right: 2.6rem; }
+.band-row .money input { padding-left: 1.7rem; }
+.unit { position: relative; }
+.unit span { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; font-weight: 400; pointer-events: none; }
+.field .unit input { padding-right: 3.4rem; }
+.unit--days { max-width: 160px; }
+.band-summary { background: var(--ok-bg); color: var(--ok); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.9rem 0 0; }
+.add-date { display: flex; gap: 8px; align-items: center; }
+.add-date .btn { white-space: nowrap; flex: none; }
+.add-date input { min-width: 0; }
+@media (min-width: 900px) {
+  .delivery-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .bands__head, .band-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 44px; }
+}

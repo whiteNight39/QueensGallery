@@ -1,12 +1,16 @@
 import { useState, type FormEvent } from "react";
+import { Tick } from "../../components/Brand";
 import { MapPicker } from "../../components/LazyMap";
+import { Skel } from "../../components/Skel";
 import type { DeliverySettings } from "../../data";
 import { addDays, longDate, naira, todayLagos } from "../../format";
 import { anyPhone, showPhone } from "../../phone";
+import { useReady } from "../../loading";
 import { useStore } from "../../store";
 
 export function AdminDelivery() {
   const { delivery, saveDelivery } = useStore();
+  const ready = useReady();
   const [d, setD] = useState<DeliverySettings>(delivery);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -53,15 +57,27 @@ export function AdminDelivery() {
 
   return (
     <form onSubmit={submit}>
-      <div className="admin__head">
-        <h1>Shop settings</h1>
-        <div className="admin__head-actions">
-          {saved && <span className="saved">Saved</span>}
-          <button className="btn btn--primary" type="submit">Save changes</button>
+      <div className="page__head page__head--bar">
+        <h1>Settings</h1>
+        <div className="page__actions">
+          {saved && <span className="saved"><Tick /> Saved</span>}
+          <button className="btn btn--primary" type="submit" disabled={!ready}>Save changes</button>
         </div>
       </div>
-      {error && <p className="error panel" role="alert">{error}</p>}
+      {error && <p className="panel settings-error" role="alert">{error}</p>}
 
+      {!ready ? (
+        <div className="delivery-grid" aria-busy="true">
+          {[0, 1].map((n) => (
+            <section key={n} className="panel">
+              <Skel w="40%" h="1em" />
+              <div className="skel-stack">
+                {[0, 1, 2].map((m) => <Skel key={m} h={52} r={14} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
       <div className="delivery-grid">
         <div>
         <section className="panel">
@@ -69,27 +85,27 @@ export function AdminDelivery() {
           <p className="muted small">Delivery fees are worked out from here. Drag the pin, or tap the map, to put it exactly on your shop.</p>
           <MapPicker center={d.shop} pin={d.shop} pinLabel="Shop" radiusKm={maxKm} onPin={(p) => edit({ shop: p })} />
           <p className="muted small map-coords">{d.shop.lat.toFixed(5)}, {d.shop.lng.toFixed(5)}</p>
-          <label className="field">
-            <span>Pickup address (shown to customers who pick up)</span>
-            <textarea rows={2} value={d.pickupAddress} onChange={(e) => edit({ pickupAddress: e.target.value })} />
-          </label>
+          <div className="field">
+            <label htmlFor="s-pickup">Pickup address (shown to customers who pick up)</label>
+            <textarea id="s-pickup" rows={2} value={d.pickupAddress} onChange={(e) => edit({ pickupAddress: e.target.value })} />
+          </div>
         </section>
 
         <section className="panel">
           <h2>Contact</h2>
           <p className="muted small">Shown on the shop, on order confirmations and on the WhatsApp buttons.</p>
-          <label className="field">
-            <span>WhatsApp number for orders</span>
-            <input type="tel" inputMode="tel" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); setSaved(false); }} placeholder="0803 123 4567" />
-          </label>
-          <label className="field">
-            <span>Number for calls <em className="muted">(if different)</em></span>
-            <input type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} placeholder="0803 123 4567" />
-          </label>
-          <label className="field">
-            <span>Instagram</span>
-            <input value={instagram} onChange={(e) => { setInstagram(e.target.value); setSaved(false); }} placeholder="@queensgallery" />
-          </label>
+          <div className="field">
+            <label htmlFor="s-whatsapp">WhatsApp number for orders</label>
+            <input id="s-whatsapp" type="tel" inputMode="tel" value={whatsapp} onChange={(e) => { setWhatsapp(e.target.value); setSaved(false); }} placeholder="0803 123 4567" />
+          </div>
+          <div className="field">
+            <label htmlFor="s-phone">Number for calls <em>(if different)</em></label>
+            <input id="s-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} placeholder="0803 123 4567" />
+          </div>
+          <div className="field">
+            <label htmlFor="s-instagram">Instagram</label>
+            <input id="s-instagram" value={instagram} onChange={(e) => { setInstagram(e.target.value); setSaved(false); }} placeholder="@queensgallery" />
+          </div>
         </section>
         </div>
 
@@ -107,7 +123,7 @@ export function AdminDelivery() {
                 </div>
               ))}
             </div>
-            <button type="button" className="link-btn small" onClick={() => edit({ bands: [...d.bands, { upToKm: maxKm + 5, fee: (sortedBands[sortedBands.length - 1]?.fee ?? 1000) + 1000 }] })}>+ Add a band</button>
+            <button type="button" className="link small" onClick={() => edit({ bands: [...d.bands, { upToKm: maxKm + 5, fee: (sortedBands[sortedBands.length - 1]?.fee ?? 1000) + 1000 }] })}>+ Add a band</button>
             {sortedBands.length > 0 && (
               <p className="band-summary small">
                 Customers pay {sortedBands.map((b, i) => `${naira(b.fee)} ${i === 0 ? "within" : "up to"} ${b.upToKm} km`).join(", ")}. We don't deliver beyond {maxKm} km.
@@ -118,41 +134,42 @@ export function AdminDelivery() {
           <section className="panel">
             <h2>Dates</h2>
             <p className="muted small">Customers choose any day on a calendar, for delivery or pickup. You don't need to list dates.</p>
-            <label className="field">
-              <span>Notice needed</span>
+            <div className="field">
+              <label htmlFor="s-notice">Notice needed</label>
               <div className="unit unit--days">
-                <input type="number" min={0} max={60} step={1} value={d.noticeDays} onChange={(e) => edit({ noticeDays: Number(e.target.value) })} />
+                <input id="s-notice" type="number" min={0} max={60} step={1} value={d.noticeDays} onChange={(e) => edit({ noticeDays: Number(e.target.value) })} />
                 <span>{d.noticeDays === 1 ? "day" : "days"}</span>
               </div>
-              <small className="muted">
+              <small>
                 {d.noticeDays === 0
                   ? "Customers can choose today or any later day."
                   : `Ordering today, the earliest a customer can choose is ${longDate(addDays(todayLagos(), d.noticeDays))}.`}
               </small>
-            </label>
-            <label className="field">
-              <span>Last day to order <em className="muted">(optional)</em></span>
+            </div>
+            <div className="field">
+              <label htmlFor="s-deadline">Last day to order <em>(optional)</em></label>
               <div className="add-date">
-                <input type="date" value={d.deadline ?? ""} onChange={(e) => edit({ deadline: e.target.value || undefined })} />
+                <input id="s-deadline" type="date" value={d.deadline ?? ""} onChange={(e) => edit({ deadline: e.target.value || undefined })} />
                 {d.deadline && <button type="button" className="btn btn--ghost btn--sm" onClick={() => edit({ deadline: undefined })}>Clear</button>}
               </div>
-              <small className="muted">
+              <small>
                 {d.deadline ? `The shop stops taking orders after ${longDate(d.deadline)}.` : "No closing date: the shop keeps taking orders."}
               </small>
-            </label>
-            <label className="field">
-              <span>Last delivery or pickup day <em className="muted">(optional)</em></span>
+            </div>
+            <div className="field">
+              <label htmlFor="s-lastdate">Last delivery or pickup day <em>(optional)</em></label>
               <div className="add-date">
-                <input type="date" value={d.lastDate ?? ""} onChange={(e) => edit({ lastDate: e.target.value || undefined })} />
+                <input id="s-lastdate" type="date" value={d.lastDate ?? ""} onChange={(e) => edit({ lastDate: e.target.value || undefined })} />
                 {d.lastDate && <button type="button" className="btn btn--ghost btn--sm" onClick={() => edit({ lastDate: undefined })}>Clear</button>}
               </div>
-              <small className="muted">
+              <small>
                 {d.lastDate ? `Customers can't choose a date after ${longDate(d.lastDate)}.` : "No limit: customers can choose any later date."}
               </small>
-            </label>
+            </div>
           </section>
         </div>
       </div>
+      )}
     </form>
   );
 }
