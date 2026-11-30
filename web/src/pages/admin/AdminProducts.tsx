@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Frame } from "../../components/Frame";
+import { Skel } from "../../components/Skel";
+import { useReady } from "../../loading";
 import type { Product } from "../../data";
 import { naira } from "../../format";
 import { useStore } from "../../store";
@@ -68,27 +70,30 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 
         <div className="editor">
           <div className="editor__photo">
-            <Frame product={p} shape="thumb" alt="" className="editor__art" />
+            <Frame product={p} alt="" className="editor__art" sizes="220px" />
+            {p.category === "Cakes" && (
+              <p className="small muted">For the round frame, photograph the cake from directly above, in the middle of the picture.</p>
+            )}
             <label className="btn btn--ghost btn--block file-btn">
               {p.image ? "Change photo" : "Upload photo"}
               <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
             </label>
-            {p.image && <button type="button" className="link-btn small" onClick={() => setP({ ...p, image: undefined })}>Remove photo</button>}
-            {warn && <p className="error small">{warn}</p>}
+            {p.image && <button type="button" className="link small" onClick={() => setP({ ...p, image: undefined })}>Remove photo</button>}
+            {warn && <p className="small editor__warn" role="alert">{warn}</p>}
           </div>
 
           <div className="editor__fields">
-            <label className="field"><span>Name</span><input required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></label>
-            <label className="field">
-              <span>Section</span>
-              <select value={p.category} onChange={(e) => setP({ ...p, category: e.target.value as Product["category"], art: e.target.value === "Cakes" ? "cake" : "hamper" })}>
+            <div className="field"><label htmlFor="pe-name">Name</label><input id="pe-name" required value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} /></div>
+            <div className="field">
+              <label htmlFor="pe-section">Section</label>
+              <select id="pe-section" value={p.category} onChange={(e) => setP({ ...p, category: e.target.value as Product["category"], art: e.target.value === "Cakes" ? "cake" : "hamper" })}>
                 <option>Cakes</option><option>Hampers</option>
               </select>
-            </label>
-            <label className="field"><span>Short description</span><textarea rows={2} value={p.blurb} onChange={(e) => setP({ ...p, blurb: e.target.value })} /></label>
+            </div>
+            <div className="field"><label htmlFor="pe-blurb">Short description</label><textarea id="pe-blurb" rows={2} value={p.blurb} onChange={(e) => setP({ ...p, blurb: e.target.value })} /></div>
 
-            <div className="field">
-              <span>Sizes and prices</span>
+            <div className="field" role="group" aria-labelledby="pe-sizes">
+              <span id="pe-sizes">Sizes and prices</span>
               {p.options.map((o, i) => (
                 <div key={o.id} className="option-row">
                   <input aria-label="Size name" value={o.label} onChange={(e) => setOption(i, { label: e.target.value })} required />
@@ -98,13 +103,13 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
                   )}
                 </div>
               ))}
-              <button type="button" className="link-btn small" onClick={() => setP({ ...p, options: [...p.options, { id: "o-" + Date.now(), label: "", price: 0 }] })}>+ Add a size</button>
+              <button type="button" className="link small" onClick={() => setP({ ...p, options: [...p.options, { id: "o-" + Date.now(), label: "", price: 0 }] })}>+ Add a size</button>
             </div>
 
-            <label className="field">
-              <span>What's inside <em className="muted">(one per line, for hampers)</em></span>
-              <textarea rows={5} value={contents} onChange={(e) => setContents(e.target.value)} />
-            </label>
+            <div className="field">
+              <label htmlFor="pe-contents">What's inside <em>(one per line, for hampers)</em></label>
+              <textarea id="pe-contents" rows={5} value={contents} onChange={(e) => setContents(e.target.value)} />
+            </div>
 
             <label className="check">
               <input type="checkbox" checked={p.visible} onChange={(e) => setP({ ...p, visible: e.target.checked })} />
@@ -125,34 +130,52 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 export function AdminProducts() {
   const { products, saveProduct } = useStore();
   const [editing, setEditing] = useState<Product | null>(null);
+  const ready = useReady();
 
   return (
     <>
-      <div className="admin__head">
+      <div className="page__head page__head--bar">
         <h1>Products</h1>
-        <button className="btn btn--primary" onClick={() => setEditing(blank())}>+ New product</button>
+        <button className="btn btn--primary" onClick={() => setEditing(blank())} disabled={!ready}>New product</button>
       </div>
       <p className="muted">Only products marked <strong>Live</strong> appear in the shop.</p>
+
+      {!ready ? (
+        <div className="admin-products" aria-busy="true">
+          {[0, 1, 2].map((n) => (
+            <article key={n} className="admin-product panel">
+              <Skel w={76} h={76} r="50%" />
+              <div className="admin-product__body">
+                <Skel w="60%" h="1.5rem" />
+                <Skel w="35%" h="1.3rem" />
+                <Skel w="80%" h="1.3rem" />
+                <Skel w={150} h={44} r={999} />
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
 
       <div className="admin-products">
         {products.map((p) => (
           <article key={p.id} className="admin-product panel">
-            <Frame product={p} shape="thumb" alt="" className="admin-product__art" />
+            <Frame product={p} shape="thumb" alt="" />
             <div className="admin-product__body">
               <div className="admin-product__top">
                 <h3>{p.name}</h3>
-                <span className={"status " + (p.visible ? "status--delivered" : "status--cancelled")}>{p.visible ? "Live" : "Hidden"}</span>
+                <span className={"pill " + (p.visible ? "pill--done" : "pill--off")}>{p.visible ? "Live" : "Hidden"}</span>
               </div>
               <p className="muted small">{p.category}{!p.image && " · no photo yet"}</p>
               <p className="small">{p.options.map((o) => (p.options.length > 1 ? `${o.label} ${naira(o.price)}` : naira(o.price))).join(" · ")}</p>
               <div className="admin-product__actions">
                 <button className="btn btn--ghost btn--sm" onClick={() => setEditing(p)}>Edit</button>
-                <button className="link-btn small" onClick={() => saveProduct({ ...p, visible: !p.visible })}>{p.visible ? "Hide from shop" : "Show in shop"}</button>
+                <button className="link small" onClick={() => saveProduct({ ...p, visible: !p.visible })}>{p.visible ? "Hide from shop" : "Show in shop"}</button>
               </div>
             </div>
           </article>
         ))}
       </div>
+      )}
 
       {editing && <ProductEditor key={editing.id} initial={editing} onClose={() => setEditing(null)} />}
     </>

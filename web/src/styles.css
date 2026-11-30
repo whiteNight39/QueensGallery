@@ -16,42 +16,18 @@
 .btn--outline-light:hover { border-color: #fff; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--cranberry); font-weight: 500; }
 .link-btn:hover { text-decoration: underline; }
-.editor__photo .link-btn { align-self: center; }
-.icon-btn { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 0.2rem 0.5rem; color: var(--muted); border-radius: 8px; }
-.icon-btn:hover { color: var(--ink); background: var(--cream); }
 
 /* Shop */
 
 /* Panels and forms */
 .unit--days { max-width: 160px; }
 .unit--days input { padding-right: 3rem !important; }
-.option-row input {
-  border: 1px solid var(--line-strong); border-radius: 10px; padding: 0.65rem 0.8rem; background: #fff; font-size: 1rem; font-weight: 400; width: 100%;
-}
-.option-row input:focus { outline: none; border-color: var(--cranberry); box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.18); }
 
 /* Modal */
 
 /* Admin */
 
-.admin-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 1rem; }
-.admin-product { display: flex; gap: 16px; padding: 14px; }
-.admin-product__art { width: 120px; height: 96px; border-radius: 10px; object-fit: cover; flex: none; }
-.admin-product__body { flex: 1; min-width: 0; }
-.admin-product__top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: flex-start; }
-.admin-product__top h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
-.admin-product__body p { margin: 0 0 0.35rem; }
-.admin-product__actions { display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem; }
 
-.editor { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-top: 1rem; }
-.editor__photo { display: flex; flex-direction: column; gap: 0.6rem; align-items: center; }
-.editor__art { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
-.file-btn { position: relative; overflow: hidden; }
-.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-.money { position: relative; flex: none; width: 140px; }
-.money span { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
-.money input { padding-left: 1.7rem !important; }
 
 /* Map */
 
@@ -78,10 +54,6 @@
   .delivery-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .editor { grid-template-columns: 1fr; }
-  .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }
-  .admin-products { grid-template-columns: 1fr; }
-  .admin-product__art { width: 96px; height: 80px; }
   .bands__head, .band-row { grid-template-columns: 1fr 1.2fr 36px; }
 }
 }

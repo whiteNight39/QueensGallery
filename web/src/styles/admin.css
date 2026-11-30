@@ -77,3 +77,42 @@
 .dhead--skel { min-height: 44px; }
 .detail .panel--skel { min-height: 19rem; align-content: start; }
 .detail .facts a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+
+/* products */
+.page__head--bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.8rem 1rem; flex-wrap: wrap; }
+.admin-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; margin-top: 1.2rem; }
+.panel.admin-product { margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 1rem; align-items: start; }
+.admin-product .frame { width: 76px; }
+.admin-product__body { min-width: 0; display: grid; gap: 0.35rem; }
+.admin-product__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+.admin-product__top h3 { font-size: 1.35rem; line-height: 1.1; min-width: 0; overflow-wrap: anywhere; }
+.admin-product__body p { margin: 0; }
+.admin-product__actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 0.3rem; }
+.admin-product .skel { display: block; }
+
+/* editor (the modal look is in checkout.css) */
+.modal__box--wide h2 { margin-bottom: 1.2rem; }
+.editor { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.editor__photo { display: flex; flex-direction: column; gap: 0.7rem; align-items: center; }
+.editor__photo p { align-self: stretch; }
+.editor__art { width: 100%; }
+.editor__warn { color: var(--err); font-weight: 600; }
+.editor__fields .field { grid-template-columns: minmax(0, 1fr); }
+.editor__fields > .field:first-child { margin-top: 0; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; min-height: 0; padding: 0; }
+.option-row { display: flex; gap: 8px; align-items: center; }
+.option-row > input { flex: 1; min-width: 0; }
+.field .option-row > input { width: auto; }
+.money { position: relative; flex: none; width: 140px; }
+.money span { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 400; pointer-events: none; }
+.money input { padding-left: 1.7rem; }
+.field .money input { padding-left: 1.7rem; }
+.band-row .money { width: auto; }
+.icon-btn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; color: var(--muted); border-radius: 50%; transition: color 0.2s, background-color 0.2s; }
+.icon-btn:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+@media (max-width: 640px) {
+  .admin-products { grid-template-columns: minmax(0, 1fr); }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }
+}
