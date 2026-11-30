@@ -4,7 +4,7 @@ What changed on the Queensgallery demo, newest first. Live at https://whitenight
 
 ## 30 Nov 2026: the Night gallery look
 
-The whole site has a new look, built from the proposal Elpis wrote (`docs/ui-proposal/`). What the site does is the same.
+The whole site has a new look, built from the proposal Elpis wrote (`docs/ui-proposal/`). What the site does is the same, plus an offline notice, a pay bar on phones and the gift, bulk-order and "Find us" sections.
 
 - **Night and day.** The first visit follows the phone's setting. A lamp button in the header switches, and the site remembers the choice.
 - **Full and lite effects.** Slow phones, data saver and reduced motion get the lite level automatically: nothing moves by itself, and nothing is missing.

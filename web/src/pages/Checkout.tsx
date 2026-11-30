@@ -384,7 +384,7 @@ export function Checkout() {
           <div className="row"><span>Subtotal</span><span className="num">{naira(subtotal)}</span></div>
           <div className="row">
             <span>{isDelivery ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : "Pickup"}</span>
-            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : <span className="num">{naira(deliveryFee)}</span>}</span>
+            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "Outside our area" : <span className="num">{naira(deliveryFee)}</span>}</span>
           </div>
           <div className="row row--total"><span>Total</span><span className="num">{naira(total)}</span></div>
           {formError && <p className="field-error formnote is-on" role="alert">{formError}</p>}
