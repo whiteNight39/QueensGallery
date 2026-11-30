@@ -54,7 +54,7 @@ No logic changes anywhere in `pages/admin/`. **Every task ends with "Delete the 
 
 ## Decisions at the gate
 
-Gate 4 (1 Dec 2026), after the reviewer's findings. Fixed:
+Gate 4 (30 Nov 2026), after the reviewer's findings. Fixed:
 
 1. **Admin bar hover** has no background (the `rgba(253, 244, 235, 0.08)` literal was in neither the mock nor the plan). The hover only turns the text ivory, and the transition is `color` alone.
 2. **Products price line** has no "A · B · C" strings: "no photo yet" follows a comma, and each size and price is a nowrap `.admin-product__opt` span, separated by ", ", so a label such as "8″ round" never splits. No other `·` or `&middot;` is left in the admin files.
@@ -79,3 +79,6 @@ Carried to Stage 5 / the final gate:
 - **N5:** "Order not found" is a bare `<p>`.
 - **N6:** the `Checkout.tsx:292` chip uses "&middot;" (rule 15).
 - Re-run the perf timing lines on an idle machine at the final gate ("Headline visible" read 2.75 to 3.93 s on this loaded machine, and the base commit read the same).
+- At 390 the first product card is 216px against a 175px skeleton, because its three-size price line wraps (shift 0.021). Accepted: card height depends on the product's data.
+
+**Gate 4 passed** on 1e28c7e (re-check).
