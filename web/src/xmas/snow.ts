@@ -12,26 +12,35 @@ function sprite(size: number, draw: (c: CanvasRenderingContext2D, h: number) => 
   return cv;
 }
 
+/** "#rrggbb" from a token, as "r,g,b". */
+function rgb(token: string, fallback: string): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim() || fallback;
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v);
+  return m ? `${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)}` : "255,255,255";
+}
+
 function sprites(day: boolean) {
-  // Night: warm white. Day: white with a faint maroon edge, or it would vanish on the ivory wall.
-  const core = day ? "255,255,255" : "255,250,238";
+  // Night: warm white. Day: a tinted, frosted flake (--xm-snow, --xm-snow-edge), or white would vanish on the ivory wall.
+  const core = day ? rgb("--xm-snow", "#f4f9fd") : "255,250,238";
+  const edge = day ? rgb("--xm-snow-edge", "#8fb4d6") : core;
   const soft = sprite(32, (c, h) => {
-    if (day) {
-      const e = c.createRadialGradient(h, h + 1.5, 0, h, h + 1.5, h);
-      e.addColorStop(0.3, "rgba(83,32,41,0.42)"); e.addColorStop(0.62, "rgba(83,32,41,0.16)"); e.addColorStop(1, "rgba(83,32,41,0)");
-      c.fillStyle = e; c.fillRect(0, 0, 32, 32);
-    }
     const g = c.createRadialGradient(h, h, 0, h, h, h);
-    g.addColorStop(0, `rgba(${core},1)`); g.addColorStop(day ? 0.42 : 0.38, `rgba(${core},${day ? 1 : 0.85})`); g.addColorStop(day ? 0.62 : 1, `rgba(${core},0)`);
+    if (day) {
+      // a tinted, frosted body that softens to nothing: no bright centre, which would read as a bubble
+      g.addColorStop(0, `rgba(${core},1)`); g.addColorStop(0.4, `rgba(${core},0.95)`);
+      g.addColorStop(0.7, `rgba(${edge},0.7)`); g.addColorStop(1, `rgba(${edge},0)`);
+    } else {
+      g.addColorStop(0, `rgba(${core},1)`); g.addColorStop(0.38, `rgba(${core},0.85)`); g.addColorStop(1, `rgba(${core},0)`);
+    }
     c.fillStyle = g; c.fillRect(0, 0, 32, 32);
   });
   const star = sprite(48, (c, h) => {
     const g = c.createRadialGradient(h, h, 0, h, h, h);
-    g.addColorStop(0, `rgba(${core},0.5)`); g.addColorStop(1, `rgba(${core},0)`);
+    g.addColorStop(0, `rgba(${day ? edge : core},${day ? 0.3 : 0.5})`); g.addColorStop(1, `rgba(${day ? edge : core},0)`);
     c.fillStyle = g; c.fillRect(0, 0, 48, 48);
     c.translate(h, h);
     c.lineCap = "round";
-    const strokes: [number, string][] = day ? [[3.2, "rgba(83,32,41,0.22)"], [1.6, `rgba(${core},1)`]] : [[1.7, `rgba(${core},0.95)`]];
+    const strokes: [number, string][] = day ? [[4, `rgba(${edge},1)`], [1.7, "rgba(255,255,255,1)"]] : [[1.7, `rgba(${core},0.95)`]];
     for (const [w, col] of strokes) {
       c.lineWidth = w; c.strokeStyle = col;
       for (let i = 0; i < 6; i++) {
@@ -46,7 +55,7 @@ function sprites(day: boolean) {
 }
 
 export function makeSnow(w: number, h: number, day: boolean): Snow {
-  const n = Math.min(110, Math.round(w / 9));
+  const n = Math.min(day ? 130 : 110, Math.round(w / (day ? 7 : 9))); // more by day: pale flakes on a pale wall
   const flakes = Array.from({ length: n }, (): Flake => {
     const z = Math.random();
     return {
@@ -54,7 +63,7 @@ export function makeSnow(w: number, h: number, day: boolean): Snow {
       r: 1.3 + z * z * 3.4,
       vy: 0.16 + z * 0.42 + Math.random() * 0.06,
       p: Math.random() * 6.3, sw: 0.12 + Math.random() * 0.3,
-      star: z > 0.72 && Math.random() < 0.45,
+      star: day ? z > 0.3 && Math.random() < 0.7 : z > 0.72 && Math.random() < 0.45, // by day the six-armed flakes carry the idea
       rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.01,
     };
   });
@@ -72,16 +81,16 @@ export function drawSnow(ctx: CanvasRenderingContext2D, s: Snow, w: number, h: n
     f.rot += f.vr * dt;
     if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
     const glow = Math.max(0, 1 - Math.hypot(f.x - lx, f.y - ly) / R);
-    const a = s.day ? 0.55 + f.z * 0.35 : 0.36 + f.z * 0.3 + glow * 0.6;
+    const a = s.day ? 0.78 + f.z * 0.22 : 0.36 + f.z * 0.3 + glow * 0.6;
     ctx.globalAlpha = Math.min(1, a);
     if (f.star) {
-      const size = f.r * 4.2;
+      const size = f.r * (s.day ? 5.4 : 4.2);
       const c = Math.cos(f.rot), si = Math.sin(f.rot);
       ctx.setTransform(c, si, -si, c, f.x, f.y);
       ctx.drawImage(s.star, -size / 2, -size / 2, size, size);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     } else {
-      const size = f.r * (s.day ? 3.4 : 2.6);
+      const size = f.r * (s.day ? 3.2 : 2.6);
       ctx.drawImage(s.soft, f.x - size / 2, f.y - size / 2, size, size);
     }
   }

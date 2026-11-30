@@ -7,7 +7,7 @@ import type { PartProps } from "./Decor";
  * The Christmas dressing: three options for the owner to choose from, switched by `?xmas=a|b|c` before the `#`.
  *   a  Snowfall: snow in the lamp light, a lighter fall over the hampers, a countdown in the season bar.
  *   b  Her flier (the default): a, plus pine, baubles, bells and ribbon from her Christmas flier.
- *   c  Full dressing: b, plus fairy lights over the hero and the hampers, and a small tree beside the cake.
+ *   c  Full dressing: b, plus fairy lights over the hero and the hampers, and a small tree near the cake.
  * The choice is kept for the session, so it survives moving around the hash router.
  * All of it ends with the season: with SEASON_ON false, XMAS is null, and the build drops the decorations' chunk.
  */
@@ -25,6 +25,24 @@ function choose(): XmasOption {
 }
 
 export const XMAS: XmasOption | null = SEASON_ON ? choose() : null;
+
+/** Day-mode snow colour, being compared for the owner: `?snow=blue|lavender` (kept for the session; blue by default).
+ *  Temporary: once she picks, keep one pair of --xm-snow tokens in tokens.css and delete this. */
+function chooseSnow(): "blue" | "lavender" {
+  const asked = /[?&]snow=(blue|lavender)\b/i.exec(window.location.search)?.[1]?.toLowerCase();
+  let kept: string | null = null;
+  try {
+    if (asked) sessionStorage.setItem("qg.snow", asked);
+    else kept = sessionStorage.getItem("qg.snow");
+  } catch { /* private window: the address alone decides */ }
+  return (asked ?? kept) === "lavender" ? "lavender" : "blue";
+}
+
+// Set before the first render, so the CSS that depends on them (the room the phone tree needs, the snow colour) never shifts the page.
+if (XMAS) {
+  document.documentElement.dataset.xmas = XMAS;
+  document.documentElement.dataset.snow = chooseSnow();
+}
 
 /** True when the chosen option includes `o` (b includes a, c includes b). */
 export const xmasHas = (o: XmasOption): boolean => XMAS !== null && XMAS >= o;

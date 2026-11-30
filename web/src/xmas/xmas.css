@@ -81,7 +81,8 @@
   }
   .xm-tree--plinth { display: none; }
 }
-.xm-tree--plinth { left: -8%; bottom: 0; width: 25%; }
+/* phones: centred above the cake, in the room shop.css makes between the hero's facts and the size label */
+.xm-tree--plinth { left: 50%; top: calc(var(--xm-tree-h) * -1 - 8px); height: var(--xm-tree-h); margin-left: calc(var(--xm-tree-h) * -1 / 3); }
 .xm-twinkle, .xm-star-glow { position: absolute; aspect-ratio: 1; border-radius: 50%; }
 .xm-twinkle { width: 12%; margin: -6% 0 0 -6%; background: radial-gradient(closest-side, var(--paper), var(--xm-bulb) 28%, transparent); animation: xm-twinkle var(--u, 3s) ease-in-out var(--d, 0s) infinite; }
 .xm-star-glow { left: 50%; top: 11.7%; width: 46%; margin: -23% 0 0 -23%; background: radial-gradient(closest-side, var(--xm-glow), transparent); animation: xm-twinkle 5s ease-in-out infinite; }
@@ -99,6 +100,7 @@
 .xm-fall { position: sticky; top: 0; display: block; height: 100vh; margin-bottom: -100vh; overflow: hidden; z-index: -2; }
 .xm-fall i { position: absolute; top: 0; animation: xm-fall var(--u) linear var(--d) infinite; }
 .xm-fall b { display: block; border-radius: 50%; background: radial-gradient(closest-side, var(--xm-snow) 35%, transparent); animation: xm-sway var(--v) ease-in-out infinite alternate; }
+:root[data-mode="day"] .xm-fall b { background: radial-gradient(closest-side, var(--paper), var(--xm-snow) 18%, var(--xm-snow) 48%, color-mix(in srgb, var(--xm-snow-edge) 45%, transparent) 74%, transparent); }
 @keyframes xm-fall { from { transform: translate3d(0, -16px, 0); } to { transform: translate3d(0, 100vh, 0); } }
 @keyframes xm-sway { from { transform: translateX(calc(var(--w) * -1)); } to { transform: translateX(var(--w)); } }
 @media (max-width: 899px) { .xm-fall i:nth-child(n + 12) { display: none; } }

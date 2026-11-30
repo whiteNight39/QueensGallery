@@ -56,8 +56,12 @@
   --xm-pine-d: #103a2a; --xm-pine: #1d5a3e; --xm-pine-l: #357a50; --xm-pine-hi: #7fb27a; --xm-stem: #5a3a26;
   --xm-red-d: #6a0b14; --xm-red: #c41a25; --xm-red-hi: #f47a62;
   --xm-gold-d: #85601c; --xm-gold: #d4a23f; --xm-gold-hi: #fff0b5;
-  --xm-bulb: #ffd977; --xm-glow: rgba(240, 168, 50, 0.5); --xm-snow: rgba(255, 255, 255, 0.95);
+  --xm-bulb: #ffd977; --xm-glow: rgba(240, 168, 50, 0.5);
+  /* day snow: icy blue (?snow=blue, the default) */
+  --xm-snow: #d3e6f5; --xm-snow-edge: #94b9da;
 }
+/* day snow: frosty lavender (?snow=lavender), a cooler, lighter take on her lavender. Temporary, for the comparison. */
+:root[data-mode="day"][data-snow="lavender"] { --xm-snow: #e4ddf7; --xm-snow-edge: #b4a9e6; }
 
 @font-face { font-family: "Raffin"; font-weight: 400; font-style: normal; font-display: swap;
   src: url("../assets/fonts/Raffin-Regular.woff2") format("woff2"); }
