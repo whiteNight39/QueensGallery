@@ -20,6 +20,8 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 .summary li .frame { width: 48px; }
 .summary .trust { display: inline-flex; justify-content: center; }
 .summary__help { text-align: center; }
+/* A link inside a sentence still needs a 44px target: pad it and pull the padding back out of the line. */
+.summary__help .wa-link, .out-of-range .wa-link { display: inline-block; padding-block: 14px; margin-block: -14px; }
 .methods { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .methods li { display: block; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
 .formnote { display: none; text-align: center; }
@@ -62,6 +64,9 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 /* Shows through until the map's own tiles paint: covers the wait for Google's script as well as for our chunk. */
 .map::before { content: "Loading the map"; position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 .map-load { display: grid; place-content: center; justify-items: center; gap: 0.7rem; background: var(--surface-2); color: var(--muted); font-weight: 600; }
+/* The OpenStreetMap fallback's own controls: 44px targets. The credit links keep their small look; their hit area grows upward, over the map. */
+.map.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+.map .leaflet-control-attribution a { display: inline-block; padding-top: 30px; margin-top: -30px; }
 .map-help { margin: 0; font-weight: 400; }
 .map-coords { margin: 0.4rem 0 1rem; font-variant-numeric: tabular-nums; }
 .map-picker { display: grid; gap: 0.5rem; }
@@ -134,6 +139,10 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 :root[data-fx="lite"] .seal .ring { animation: none; }
 .seal text { font: 700 8.6px var(--body); letter-spacing: 0.14em; fill: currentColor; }
 .seal .brand-svg { width: 46%; margin: auto; }
+/* The loading page reserves the room the real one fills (an empty seal, taller text blocks), so nothing jumps when it arrives. */
+.thanks { --sk-h1: 4.6rem; --sk-lead: 5.6rem; }
+.seal-hold { width: clamp(8.5rem, 20vw, 12.5rem); aspect-ratio: 1; }
+.ticket--skel { min-height: 467px; }
 .receipt { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; margin-top: clamp(-5rem, -7vw, -4rem); padding-bottom: clamp(4rem, 8vw, 6rem); position: relative; }
 .ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.2rem, 3vw, 2rem); display: grid; gap: 1.2rem; box-shadow: var(--shadow); }
 .ticket__ref { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 1rem; border-bottom: 1.5px dashed var(--line-strong); }
@@ -155,5 +164,7 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 @media (max-width: 899px) {
   .receipt, .thanks__in { grid-template-columns: minmax(0, 1fr); }
   .thanks__in { padding-bottom: 6.5rem; }
-  .seal { justify-self: start; }
+  .seal, .seal-hold { justify-self: start; }
+  .thanks { --sk-h1: 6.5rem; --sk-lead: 5.8rem; }
+  .ticket--skel { min-height: 527px; }
 }

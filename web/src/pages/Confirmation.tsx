@@ -36,12 +36,13 @@ export function Confirmation() {
         <ThanksRoom>
           <div>
             <p className="script hero__script">Paid and confirmed</p>
-            <Skel w="70%" h="4rem" style={{ marginTop: "0.6rem" }} />
-            <Skel w="55%" h="1.2em" style={{ marginTop: "1.2rem" }} />
+            <Skel w="70%" style={{ height: "var(--sk-h1)", marginTop: "0.6rem" }} />
+            <Skel w="55%" style={{ height: "var(--sk-lead)", marginTop: "1.2rem" }} />
           </div>
+          <div className="seal-hold" aria-hidden="true" />
         </ThanksRoom>
         <div className="wrap receipt">
-          <section className="ticket">
+          <section className="ticket ticket--skel">
             <div className="ticket__ref"><span className="muted">Order number</span><Skel w={130} h="1.9rem" /></div>
             <Skel h={48} />
             <Skel h="1.2em" />
