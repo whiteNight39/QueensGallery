@@ -139,5 +139,4 @@ img, svg { display: block; max-width: 100%; }
 .offline.is-on { display: block; animation: drop 0.45s var(--spring); }
 @media (max-width: 899px) { .offline { top: auto; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } } /* on phones it sits above the cart button and pay bar, clear of the header */
 @keyframes drop { from { transform: translateY(-140%); } }
-.map-load { display: grid; place-content: center; justify-items: center; gap: 0.7rem; min-height: 280px; color: var(--muted); font-weight: 600; }
 .boot .brand-svg { width: 72px; }

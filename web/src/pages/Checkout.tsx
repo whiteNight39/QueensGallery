@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LockIcon } from "../components/Brand";
+import { LockIcon, Tick } from "../components/Brand";
 import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
 import { Frame } from "../components/Frame";
 import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
 import { PayBar } from "../components/PayBar";
+import { Price } from "../components/Price";
 import { Skel } from "../components/Skel";
 import type { LatLng } from "../data";
 import { useReady } from "../loading";
@@ -277,17 +278,18 @@ export function Checkout() {
                     pinLabel={f.isGift ? "Here" : "You"}
                     onPin={placePin}
                   />
-                  <div className="map-bar">
+                  <div className="mapbar">
                     {/* A gift buyer is rarely standing at the recipient's door (or in Ife at all). */}
                     {!f.isGift && (
-                      <button type="button" className="btn btn--ghost btn--sm" onClick={useMyLocation} disabled={locating}>
+                      <button type="button" className={"btn btn--ghost btn--sm" + (locating ? " is-busy" : "")} onClick={useMyLocation} disabled={locating}>
+                        {locating && <i className="spin" />}
                         {locating ? "Finding you…" : "Use my current location"}
                       </button>
                     )}
                     {km !== undefined && (
                       outOfRange
-                        ? <span className="map-status map-status--bad">{km} km away: outside our delivery area</span>
-                        : <span className="map-status">{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
+                        ? <span className="chip-bad">{km} km away: outside our delivery area</span>
+                        : <span className="chip-ok"><Tick />{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
                     )}
                   </div>
                   {outOfRange && (
@@ -306,37 +308,37 @@ export function Checkout() {
               </>
             ) : (
               <div className="pickup-note">
-                <span className="eyebrow">Pickup from</span>
+                <b>Pickup from</b>
                 <p>{delivery.pickupAddress}</p>
               </div>
             )}
             </div></div>
 
-            <div className="field date-field" id="f-date" tabIndex={-1}>
+            <div className="field" id="f-date" tabIndex={-1}>
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
-              <div className="day-chips" role="radiogroup" aria-label={isDelivery ? "Delivery date" : "Pickup date"}>
+              <div className="days" role="radiogroup" aria-label={isDelivery ? "Delivery date" : "Pickup date"}>
                 {quickDates.map((d) => (
                   <button
                     type="button"
                     key={d}
                     role="radio"
                     aria-checked={f.date === d && !showCalendar}
-                    className={"chip" + (f.date === d && !showCalendar ? " is-on" : "")}
+                    className="day"
                     onClick={() => update({ date: d, otherDate: false }, "date")}
                   >
-                    <span>{dayName(d)}</span>
-                    <span className="chip__price">{dayMonth(d)}</span>
+                    <b>{dayName(d)}</b>
+                    <span>{dayMonth(d)}</span>
                   </button>
                 ))}
                 <button
                   type="button"
                   role="radio"
                   aria-checked={showCalendar}
-                  className={"chip" + (showCalendar ? " is-on" : "")}
+                  className="day"
                   onClick={() => update({ otherDate: true, date: quickDates.includes(f.date) ? "" : f.date })}
                 >
-                  <span>Other date</span>
-                  <span className="chip__price">Calendar</span>
+                  <b>Other date</b>
+                  <span>Calendar</span>
                 </button>
               </div>
               {showCalendar && (
@@ -399,12 +401,12 @@ export function Checkout() {
       {paying && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Payment">
           <div className="modal__box">
-            <p className="eyebrow">Demo payment</p>
-            <h2>{naira(total)}</h2>
+            <p className="small muted">Demo payment</p>
+            <h2><Price amount={total} /></h2>
             <p className="muted">On the live site this step opens Paystack's secure checkout, where your customer pays by card, transfer, USSD or OPay. Nothing is charged in this demo.</p>
             <div className="modal__actions">
               <button className="btn btn--ghost" disabled={processing} onClick={() => setPaying(false)}>Cancel</button>
-              <button className="btn btn--primary" disabled={processing} onClick={pay}>{processing ? "Confirming…" : "Simulate successful payment"}</button>
+              <button className={"btn btn--primary" + (processing ? " is-busy" : "")} disabled={processing} onClick={pay}>{processing && <i className="spin" />}{processing ? "Confirming…" : "Simulate successful payment"}</button>
             </div>
           </div>
         </div>
