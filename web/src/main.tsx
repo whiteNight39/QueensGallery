@@ -9,7 +9,6 @@ import { CheckoutGate } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
 import { StoreProvider } from "./store";
-import "./styles.css";
 import "./styles/index.css";
 
 const AdminDelivery = lazy(() => import("./pages/admin/AdminDelivery").then((m) => ({ default: m.AdminDelivery })));

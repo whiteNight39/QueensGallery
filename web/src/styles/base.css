@@ -1,4 +1,5 @@
-/* Bare-element reset, in a layer so that any class rule (old or new) beats it. The order statement is in styles.css. */
+@layer reset;
+/* Bare-element reset, in a layer so that any class rule beats it. */
 @layer reset {
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -67,8 +68,6 @@ html { scroll-padding-bottom: 104px; } /* tabbing to a field or Pay never leaves
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -130% 0; } }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.1rem, 3vw, 1.8rem); margin-bottom: 1.2rem; }
-.panel__title { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; }
-.panel__title span { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; flex: none; }
 .panel h4 { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
 .field { display: grid; gap: 0.4rem; margin-top: 1.1rem; font-weight: 700; font-size: 0.95rem; }
 .field input, .field textarea, .field select { font: 400 1rem/1.4 var(--body); min-height: 52px; width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }

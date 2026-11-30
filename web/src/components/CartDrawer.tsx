@@ -62,7 +62,7 @@ export function CartDrawer() {
               {lines.map((l, i) => (
                 <li key={l.productId + l.optionId} className="line" style={{ "--i": i } as CSSProperties}>
                   <Frame product={l.product} option={l.option} shape="thumb" alt="" />
-                  <div className="line__body">
+                  <div>
                     <p className="line__name">{l.product.name}</p>
                     {l.product.options.length > 1 && <p className="muted small">{l.option.label}</p>}
                     <div className="line__row">

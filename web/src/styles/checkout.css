@@ -6,7 +6,7 @@
 .page__head h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.6rem); margin-top: 0.3rem; }
 .checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; }
 
-/* panels: the app keeps <fieldset> and <legend>, so they get the mock's .panel__title look here */
+/* panels: the app keeps <fieldset> and <legend>, so they get the mock's panel title look here */
 fieldset.panel { display: block; margin: 0 0 1.2rem; min-width: 0; }
 fieldset.panel > legend { float: left; width: 100%; padding: 0; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.8rem;
   font-family: var(--display); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1; color: var(--head); }
