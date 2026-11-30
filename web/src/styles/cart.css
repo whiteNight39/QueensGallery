@@ -9,13 +9,13 @@
 .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 46; transform: translate(-50%, 160%); background: var(--paper); color: var(--ink); padding: 0.55rem 0.6rem 0.55rem 1.1rem; border-radius: 999px; display: flex; align-items: center; gap: 0.8rem; font-size: 0.94rem; box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.7); transition: transform 0.45s var(--spring), visibility 0s 0.45s; max-width: calc(100vw - 116px); visibility: hidden; }
 .toast.is-on { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
 .toast > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast button { flex: none; background: var(--maroon); color: var(--ivory); border-radius: 999px; min-height: 40px; padding: 0 1rem; font-weight: 700; }
+.toast button { flex: none; background: var(--maroon); color: var(--ivory); border-radius: 999px; min-height: 44px; padding: 0 1rem; font-weight: 700; }
 @media (max-width: 560px) { .toast { left: 16px; transform: translate(0, 160%); } .toast.is-on { transform: none; } }
 .scrim { position: fixed; inset: 0; z-index: 70; background: rgba(8, 2, 4, 0.6); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .scrim.is-on { opacity: 1; pointer-events: auto; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(430px, 100vw); background: var(--bg); color: var(--text); display: flex; flex-direction: column; transform: translateX(105%); transition: transform 0.45s var(--ease), visibility 0s 0.45s; visibility: hidden; box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.7); }
 .drawer.is-on { transform: none; visibility: visible; transition-delay: 0s; }
-.drawer__head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.2rem; background: var(--maroon); color: var(--ivory); --head: var(--ivory); --pat: rgba(253, 244, 235, 0.07); }
+.drawer__head { --focus: var(--yellow); display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.2rem; background: var(--maroon); color: var(--ivory); --head: var(--ivory); --pat: rgba(253, 244, 235, 0.07); }
 .x { width: 44px; height: 44px; border-radius: 50%; font-size: 1.6rem; line-height: 1; border: 1.5px solid rgba(253, 244, 235, 0.5); color: var(--ivory); }
 .drawer__empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; text-align: center; color: var(--muted); }
 .drawer__empty svg { width: 64px; height: auto; color: var(--line-strong); }

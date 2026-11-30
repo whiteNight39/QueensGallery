@@ -1,5 +1,5 @@
 /* shell: demo banner, season bar, header, footer */
-.demo-banner { background: #0b0305; color: #e9d8cf; font-size: 0.82rem; text-align: center; padding: 0 var(--gl); }
+.demo-banner { --focus: var(--yellow); background: #0b0305; color: #e9d8cf; font-size: 0.82rem; text-align: center; padding: 0 var(--gl); }
 .demo-banner a { display: inline-flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; }
 
 /* season bar and header */
@@ -29,7 +29,7 @@
 .wa-link--pending:not(.btn) { text-decoration: underline dotted; cursor: help; }
 
 /* footer */
-.foot { background: #0b0305; color: var(--ivory); --pat: rgba(253, 244, 235, 0.04); }
+.foot { --focus: var(--yellow); background: #0b0305; color: var(--ivory); --pat: rgba(253, 244, 235, 0.04); }
 :root[data-mode="day"] .foot { background: var(--maroon); --pat: rgba(253, 244, 235, 0.06); }
 .foot__in { padding-block: clamp(3rem, 7vw, 6rem) 2rem; display: grid; justify-items: center; gap: 1.2rem; text-align: center; }
 .foot__mark .brand-svg { width: min(72vw, 30rem); }
@@ -64,6 +64,7 @@
 .hero { min-height: min(100svh - 150px, 760px); padding-block: clamp(1.4rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
 .hero__script { white-space: nowrap; font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); text-shadow: 0 0 26px color-mix(in srgb, var(--script-c) 45%, transparent); }
 :root[data-mode="day"] .hero__script { text-shadow: none; }
+@media (max-width: 340px) { .hero__script { font-size: 1.75rem; } } /* the one-line script then ends inside the 18px gutter at 320, not 5px from the edge */
 .hero h1 { font-size: min(7rem, 7.7vw); line-height: 0.9; margin-top: 0.7rem; }
 .hero h1 span { display: block; }
 .hero__lead { max-width: 30rem; margin-top: 1.4rem; font-size: 1.12rem; color: var(--muted); }
@@ -174,10 +175,11 @@
 .hamper .buy { max-width: 32rem; }
 
 /* bulk band: lavender in both modes, like a lit sign */
-.bulk { background: var(--lavender); color: var(--maroon-deep); --pat: rgba(83, 32, 41, 0.09); }
+.bulk { background: var(--lavender); color: var(--maroon-deep); --focus: var(--maroon-deep); --pat: rgba(83, 32, 41, 0.09); }
 .bulk__in { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; padding-block: clamp(1.8rem, 4vw, 2.8rem); }
 .bulk h3 { color: var(--maroon-deep); max-width: 34rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.3rem); }
 .btn.wa-link { text-decoration: none; }
+.bulk .btn { max-width: 100%; white-space: normal; text-align: center; } /* "WhatsApp us for bulk orders" wraps rather than widening the page at 320 */
 .wa-link--pending.btn { opacity: 0.6; }
 
 /* gift */

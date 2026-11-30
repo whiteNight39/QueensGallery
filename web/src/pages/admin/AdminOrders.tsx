@@ -46,9 +46,9 @@ export function AdminOrders() {
 
   if (!ready) {
     return (
-      <>
+      <div aria-busy="true">
         <div className="page__head"><h1>Orders</h1></div>
-        <div className="stats" aria-busy="true">
+        <div className="stats">
           {STAT_LABELS.map((l) => (
             <div className="stat" key={l}><span>{l}</span><Skel w={70} h="var(--stat-h)" /></div>
           ))}
@@ -79,7 +79,7 @@ export function AdminOrders() {
             <li key={n} className="ocard"><Skel w="40%" h="0.9rem" /><Skel w="85%" h="0.9rem" /><Skel w="65%" h="0.9rem" /></li>
           ))}
         </ul>
-      </>
+      </div>
     );
   }
 
@@ -195,7 +195,14 @@ export function AdminOrderDetail() {
     );
   }
 
-  if (!o) return <p>Order not found. <Link className="link" to="/admin/orders">Back to orders</Link></p>;
+  if (!o) {
+    return (
+      <div className="panel admin-empty">
+        <h1>Order not found</h1>
+        <Link className="btn btn--primary" to="/admin/orders">Back to orders</Link>
+      </div>
+    );
+  }
   const next = nextStep(o);
   const waCustomer = waLink(o.customer.phone, `Hello ${o.customer.name.split(" ")[0]}, it's Queensgallery about your order ${o.ref}.`);
   const waRecipient = o.recipient ? waLink(o.recipient.phone, `Hello ${o.recipient.name.split(" ")[0]}, it's Queensgallery. We have a delivery for you.`) : null;

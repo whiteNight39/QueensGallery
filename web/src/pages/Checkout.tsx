@@ -289,7 +289,7 @@ export function Checkout() {
                     {km !== undefined && (
                       outOfRange
                         ? <span className="chip-bad">{km} km away: outside our delivery area</span>
-                        : <span className="chip-ok"><Tick />{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
+                        : <span className="chip-ok"><Tick />{km} km from our shop, <strong>{naira(fee!)}</strong></span>
                     )}
                   </div>
                   {outOfRange && (

@@ -14,6 +14,7 @@ a { color: inherit; }
 img, svg { display: block; max-width: 100%; }
 }
 [hidden] { display: none !important; }
+html { scroll-padding-bottom: 104px; } /* tabbing to a field or Pay never leaves it under the pay bar or the floating cart */
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-left: var(--gl); padding-right: var(--gr); }
 .muted { color: var(--muted); } .small { font-size: 0.88rem; }
@@ -72,6 +73,7 @@ img, svg { display: block; max-width: 100%; }
 .field { display: grid; gap: 0.4rem; margin-top: 1.1rem; font-weight: 700; font-size: 0.95rem; }
 .field input, .field textarea, .field select { font: 400 1rem/1.4 var(--body); min-height: 52px; width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }
 .field textarea { resize: vertical; }
+::placeholder { color: var(--muted); opacity: 1; } /* the browser's grey is 3.6:1 on the night inputs; --muted is the token pair already checked */
 .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 25%, transparent); }
 .field small { font-weight: 400; font-size: 0.86rem; color: var(--muted); }
 .field small.field-error, .field-error { color: var(--err); font-weight: 600; font-size: 0.88rem; }
@@ -104,6 +106,7 @@ img, svg { display: block; max-width: 100%; }
 .facts dt { color: var(--muted); }
 .rule { height: 1px; background: var(--line); }
 .btnrow { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.btnrow .btn { max-width: 100%; white-space: normal; text-align: center; } /* a long label wraps instead of widening the page at 320 */
 
 .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.78rem; font-weight: 700; display: inline-grid; place-items: center; }
 .count.is-bump, .fab.is-bump { animation: bump 0.5s var(--spring); }

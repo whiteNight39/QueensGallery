@@ -56,7 +56,7 @@ export const Cake = forwardRef<HTMLDivElement, CakeProps>(function Cake(
   return (
     <div ref={outerRef} className={cls}>
       <div className="cake__tilt">
-        <i className="cake__shadow" />
+        <i className="cake__shadow" aria-hidden="true" />
         <div className={imgClass}>
           {product && status === "off" && (
             <div className="frame__blank pat">
@@ -93,8 +93,8 @@ export const Cake = forwardRef<HTMLDivElement, CakeProps>(function Cake(
             />
           )}
         </div>
-        <i className="cake__sheen" />
-        <i className="cake__rim" />
+        <i className="cake__sheen" aria-hidden="true" />
+        <i className="cake__rim" aria-hidden="true" />
       </div>
     </div>
   );

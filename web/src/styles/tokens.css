@@ -33,8 +33,8 @@
 :root[data-mode="day"] {
   color-scheme: light;
   --bg: #fdf4eb; --bg-2: #f6e9dc; --surface: #fffaf4; --surface-2: #ffffff; --bar: #532029; --bar-text: #fdf4eb;
-  --text: #2b1217; --muted: #6b5055; --head: #532029; --script-c: #386150; --price: #532029;
-  --line: rgba(83, 32, 41, 0.15); --line-strong: rgba(83, 32, 41, 0.55);
+  --text: #2b1217; --muted: #694e53; --head: #532029; --script-c: #386150; --price: #532029;
+  --line: rgba(83, 32, 41, 0.15); --line-strong: rgba(83, 32, 41, 0.58);
   --accent: #532029; --on-accent: #fdf4eb; --accent-glow: 0 14px 26px -14px rgba(58, 17, 25, 0.8);
   --pat: rgba(83, 32, 41, 0.04);
   --room: radial-gradient(120% 60rem at 50% 0, #fffdf8 0%, #fdf4eb 50%, #f4e3d3 100%);
@@ -43,7 +43,7 @@
   --vig: inset 0 0 160px 20px rgba(83, 32, 41, 0.07);
   --h-lit: #6e2a37; --h-dim: #45181f;
   --cake-shadow: rgba(58, 17, 25, 0.5); --rim: rgba(255, 255, 255, 0.4);
-  --teal-room: #386150; --gift-room: #caf7e2;
+  --teal-room: #34594a; --gift-room: #caf7e2;
   --ok: #2c5244; --ok-bg: #e2f5ea; --err: #b3261e; --err-bg: #fbe5e1;
   --focus: #386150; --shadow: 0 30px 50px -30px rgba(58, 17, 25, 0.45);
   --sk: rgba(83, 32, 41, 0.07); --sk-hi: rgba(83, 32, 41, 0.14);

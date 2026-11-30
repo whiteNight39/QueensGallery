@@ -25,7 +25,7 @@
 .adminbar__btn:hover { color: var(--ivory); }
 .adminbar :focus-visible { outline-color: var(--yellow); }
 
-@media (max-width: 640px) {
+@media (max-width: 899px) {
   .adminbar__in { flex-wrap: wrap; gap: 0 0.6rem; padding-top: 6px; padding-bottom: 6px; min-height: 0; }
   .adminbar__actions { margin-left: auto; }
   .adminbar nav { order: 3; flex: 1 0 100%; }
@@ -74,6 +74,9 @@
   .tablewrap { display: none; }
   .ocards { display: grid; }
 }
+/* the same finished not-found as the shop's: a heading and one button */
+.panel.admin-empty { display: grid; gap: 1.2rem; justify-items: start; margin: 1.2rem 0 0; }
+.admin-empty h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.6rem); }
 .dhead--skel { min-height: 44px; }
 .detail .panel--skel { min-height: 19rem; align-content: start; }
 .detail .facts a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
@@ -144,7 +147,7 @@
 .band-summary { background: var(--ok-bg); color: var(--ok); border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.9rem 0 0; }
 .add-date { display: flex; gap: 8px; align-items: center; }
 .add-date .btn { white-space: nowrap; flex: none; }
-.add-date input { min-width: 0; }
+.add-date input { flex: 0 1 233px; min-width: 0; } /* one width, with or without "Clear" */
 @media (min-width: 900px) {
   .delivery-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }

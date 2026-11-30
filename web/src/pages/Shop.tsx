@@ -150,8 +150,8 @@ function ShopSkeleton() {
       <Entrance loading />
       <Steps />
       <section className="room room--2 sec" id="Hampers">
-        <div className="room__wall" />
-        <div className="room__vig" />
+        <div className="room__wall" aria-hidden="true" />
+        <div className="room__vig" aria-hidden="true" />
         <div className="wrap">
           <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
           <div className="hampers"><HamperSkeleton /><HamperSkeleton /></div>
@@ -180,16 +180,16 @@ export function Shop() {
 
       {moreCakes.length > 0 && (
         <section className="room room--2 sec">
-          <div className="room__wall" />
-          <div className="room__vig" />
+          <div className="room__wall" aria-hidden="true" />
+          <div className="room__vig" aria-hidden="true" />
           {moreCakes.map((p) => <CakeRoom key={p.id} product={p} plain />)}
         </section>
       )}
 
       {hampers.length > 0 && (
         <section className="room room--2 sec" id="Hampers">
-          <div className="room__wall" />
-          <div className="room__vig" />
+          <div className="room__wall" aria-hidden="true" />
+          <div className="room__vig" aria-hidden="true" />
           <div className="wrap">
             <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
             <div className="hampers">{hampers.map((p) => <HamperCard key={p.id} product={p} />)}</div>

@@ -45,9 +45,9 @@ export function HamperCard({ product }: { product: Product }) {
   return (
     <article ref={ref} className="hamper rise">
       <div className="exhibit">
-        <i className="piclight" />
+        <i className="piclight" aria-hidden="true" />
         <Frame product={product} option={option} shape="arch" className="arch" sizes="(min-width: 900px) 24rem, 64vw">
-          <i className="arch__beam" />
+          <i className="arch__beam" aria-hidden="true" />
         </Frame>
         {contents && <span className="tag">{contents.length} items inside</span>}
       </div>

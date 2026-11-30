@@ -15,9 +15,9 @@ import { useStore } from "../store";
 function ThanksRoom({ children }: { children: ReactNode }) {
   return (
     <section className="room thanks">
-      <div className="room__wall" />
-      <div className="lamp"><i className="lamp__glow" /></div>
-      <div className="room__vig" />
+      <div className="room__wall" aria-hidden="true" />
+      <div className="lamp" aria-hidden="true"><i className="lamp__glow" /></div>
+      <div className="room__vig" aria-hidden="true" />
       <div className="wrap thanks__in">{children}</div>
     </section>
   );

@@ -21,8 +21,8 @@ export function AdminLogin() {
 
   return (
     <main className="admin-login room">
-      <div className="room__wall" />
-      <div className="room__vig" />
+      <div className="room__wall" aria-hidden="true" />
+      <div className="room__vig" aria-hidden="true" />
       <ModeButton />
       <form className="panel admin-login__box" onSubmit={submit}>
         <div>

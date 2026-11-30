@@ -230,13 +230,13 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
       className={"room entrance" + (plain ? " entrance--plain" : "") + (travel ? " is-travel" : "") + (intro ? " intro" : "")}
       id="entrance"
     >
-      <div className="room__wall" />
-      <div ref={lamp} className="lamp">
+      <div className="room__wall" aria-hidden="true" />
+      <div ref={lamp} className="lamp" aria-hidden="true">
         <i className="lamp__glow" />
         <i className="lamp__cone" />
       </div>
-      <div className="room__vig" />
-      <div className="room__grain" />
+      <div className="room__vig" aria-hidden="true" />
+      <div className="room__grain" aria-hidden="true" />
       <canvas ref={canvas} className="motes" aria-hidden="true" />
 
       <div className={"wrap duo hero" + (plain ? " hero--plain" : "")}>
