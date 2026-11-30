@@ -34,15 +34,6 @@ export function SeasonBar() {
   );
 }
 
-function CartIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M9 9V6a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    </svg>
-  );
-}
-
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
 }
@@ -103,14 +94,14 @@ export function CartFab() {
   const shown = count > 0 && !cartOpen && pathname !== "/checkout";
   return (
     <button
-      className={"cart-fab" + (shown ? " is-shown" : "")}
+      className={"fab" + (shown ? " is-on" : "")}
       onClick={() => setCartOpen(true)}
       aria-label={`Open cart, ${count} items`}
       aria-hidden={!shown}
       tabIndex={shown ? 0 : -1}
     >
-      <CartIcon size={26} />
-      {count > 0 && <span className="cart-fab__count">{count}</span>}
+      <BagIcon />
+      {count > 0 && <span className="count">{count}</span>}
     </button>
   );
 }
@@ -129,12 +120,11 @@ export function AddedToast() {
 
   const visible = shown && !cartOpen && pathname !== "/checkout";
   return (
-    <div className={"toast" + (visible ? " is-shown" : "")} role="status" aria-live="polite">
+    <div className={"toast" + (visible ? " is-on" : "")} role="status" aria-live="polite">
       {lastAdded && (
         <>
-          <span className="toast__tick" aria-hidden="true">✓</span>
-          <span className="toast__text">Added <strong>{lastAdded.text}</strong></span>
-          <button className="toast__btn" tabIndex={visible ? 0 : -1} onClick={() => { setShown(false); setCartOpen(true); }}>
+          <span>Added <strong>{lastAdded.text}</strong></span>
+          <button tabIndex={visible ? 0 : -1} onClick={() => { setShown(false); setCartOpen(true); }}>
             View cart
           </button>
         </>

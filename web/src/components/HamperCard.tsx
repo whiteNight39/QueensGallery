@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type MouseEvent } from "react";
 import type { Product, ProductOption } from "../data";
 import { naira } from "../format";
+import { photoFor } from "../photos";
 import { useStore } from "../store";
 import { Tick } from "./Brand";
 import { flyToCart } from "./cartFx";
@@ -32,7 +33,7 @@ export function HamperCard({ product }: { product: Product }) {
 
   const add = (e: MouseEvent<HTMLButtonElement>) => {
     addToCart(product.id, option.id);
-    flyToCart(e.currentTarget);
+    flyToCart(e.currentTarget, photoFor(product, option)?.src);
     setAdded((n) => n + 1);
   };
 

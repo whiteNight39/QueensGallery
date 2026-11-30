@@ -61,7 +61,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
 
   const add = (e: MouseEvent<HTMLButtonElement>) => {
     addToCart(product.id, option.id);
-    flyToCart(e.currentTarget);
+    flyToCart(e.currentTarget, photoFor(product, option)?.src);
     setAdded((n) => n + 1);
   };
 
