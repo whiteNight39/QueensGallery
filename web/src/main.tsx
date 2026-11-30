@@ -5,7 +5,7 @@ import { CartDrawer } from "./components/CartDrawer";
 import { Logomark } from "./components/Brand";
 import { OfflineNote } from "./components/OfflineNote";
 import { AddedToast, CartFab, DemoBanner, SeasonBar, SiteFooter, SiteHeader } from "./components/SiteHeader";
-import { Checkout } from "./pages/Checkout";
+import { CheckoutGate } from "./pages/Checkout";
 import { Confirmation } from "./pages/Confirmation";
 import { Shop } from "./pages/Shop";
 import { StoreProvider } from "./store";
@@ -52,7 +52,7 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route element={<ShopLayout />}>
             <Route path="/" element={<Shop />} />
-            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/checkout" element={<CheckoutGate />} />
             <Route path="/order/:ref" element={<Confirmation />} />
             <Route path="*" element={<Shop />} />
           </Route>

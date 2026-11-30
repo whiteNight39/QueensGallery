@@ -1,0 +1,39 @@
+/* Checkout and confirmation. Calm: no pattern, no lamp, nothing that moves by itself. */
+
+/* page frame */
+.page { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem); }
+.page__head { margin-bottom: 1.8rem; }
+.page__head h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.6rem); margin-top: 0.3rem; }
+.checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; }
+
+/* panels: the app keeps <fieldset> and <legend>, so they get the mock's .panel__title look here */
+fieldset.panel { display: block; margin: 0 0 1.2rem; min-width: 0; }
+fieldset.panel > legend { float: left; width: 100%; padding: 0; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.8rem;
+  font-family: var(--display); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1; color: var(--head); }
+fieldset.panel > legend + * { clear: both; }
+fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; font: 700 1rem var(--body); flex: none; }
+
+/* summary */
+.summary { position: static; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.1rem, 3vw, 1.6rem); display: grid; gap: 0.75rem; }
+.summary li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; padding: 0.4rem 0; font-size: 0.95rem; }
+.summary li .frame { width: 48px; }
+.summary .trust { display: inline-flex; justify-content: center; }
+.summary__help { text-align: center; }
+.methods { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.methods li { display: block; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.formnote { display: none; text-align: center; }
+.formnote.is-on { display: block; }
+@media (min-width: 900px) { .summary { position: sticky; top: calc(var(--head-h) + 16px); } }
+
+/* pay bar: phones only */
+.paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: none; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem var(--gr) max(0.7rem, env(safe-area-inset-bottom)) var(--gl); background: var(--head-bg); box-shadow: 0 -1px 0 var(--line), 0 -18px 30px -18px rgba(0, 0, 0, 0.5); transform: translateY(110%); visibility: hidden; transition: transform 0.35s var(--ease), visibility 0s 0.35s; }
+.paybar.is-on { transform: none; visibility: visible; transition-delay: 0s; }
+.paybar small { display: block; font-size: 0.78rem; color: var(--muted); }
+.paybar b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; color: var(--head); }
+
+@media (max-width: 899px) {
+  .checkout { grid-template-columns: minmax(0, 1fr); }
+  .paybar { display: flex; }
+  .page--pay { padding-bottom: 7rem; }
+}

@@ -1,8 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { LockIcon } from "../components/Brand";
 import { WhatsAppUs } from "../components/Contact";
+import { Frame } from "../components/Frame";
 import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
+import { PayBar } from "../components/PayBar";
+import { Skel } from "../components/Skel";
 import type { LatLng } from "../data";
+import { useReady } from "../loading";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
 import { anyPhone, ngPhone } from "../phone";
@@ -87,7 +92,10 @@ export function Checkout() {
   if (lines.length === 0) {
     return (
       <main className="wrap page">
-        <h1>Checkout</h1>
+        <div className="page__head">
+          <Link to="/" className="link small">Continue shopping</Link>
+          <h1>Checkout</h1>
+        </div>
         <p className="muted">Your cart is empty.</p>
         <Link className="btn btn--primary" to="/">Back to the shop</Link>
       </main>
@@ -187,14 +195,17 @@ export function Checkout() {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <main className="wrap page">
-      <Link to="/" className="back">&larr; Continue shopping</Link>
-      <h1>Checkout</h1>
+    <>
+    <main className="wrap page page--pay">
+      <div className="page__head">
+        <Link to="/" className="link small">Continue shopping</Link>
+        <h1>Checkout</h1>
+      </div>
 
-      <form className="checkout" onSubmit={submit} noValidate>
-        <div className="checkout__form">
+      <form className="checkout" id="checkout-form" onSubmit={submit} noValidate>
+        <div>
           <fieldset className="panel">
-            <legend>Your details</legend>
+            <legend><span>1</span>Your details</legend>
             <div className="field"><label htmlFor="f-name">Full name</label><input {...a11y("name")} value={f.name} onChange={set("name")} autoComplete="name" />{err("name")}</div>
             <div className="grid2">
               <div className="field">
@@ -212,7 +223,7 @@ export function Checkout() {
           </fieldset>
 
           <fieldset className="panel">
-            <legend>Is this a gift?</legend>
+            <legend><span>2</span>Is this a gift?</legend>
             <div className="toggle">
               <button type="button" aria-pressed={!f.isGift} className={!f.isGift ? "is-on" : ""} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
               <button type="button" aria-pressed={f.isGift} className={f.isGift ? "is-on" : ""} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
@@ -241,7 +252,7 @@ export function Checkout() {
           </fieldset>
 
           <fieldset className="panel">
-            <legend>Delivery</legend>
+            <legend><span>3</span>Delivery</legend>
             <div className="toggle">
               <button type="button" aria-pressed={isDelivery} className={isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
               <button type="button" aria-pressed={!isDelivery} className={!isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
@@ -349,33 +360,32 @@ export function Checkout() {
           </fieldset>
         </div>
 
-        <aside className="checkout__summary panel">
-          <h2>Order summary</h2>
-          <ul className="summary-lines">
+        <aside className="summary" aria-label="Order summary">
+          <h3>Your order</h3>
+          <ul>
             {lines.map((l) => (
               <li key={l.productId + l.optionId}>
+                <Frame product={l.product} option={l.option} shape="thumb" alt="" />
                 <span>{l.qty} &times; {l.product.name}{l.product.options.length > 1 ? `, ${l.option.label}` : ""}</span>
-                <span>{naira(l.lineTotal)}</span>
+                <span className="num">{naira(l.lineTotal)}</span>
               </li>
             ))}
           </ul>
-          <div className="sum-row"><span>Subtotal</span><span>{naira(subtotal)}</span></div>
-          <div className="sum-row">
+          <div className="rule" />
+          <div className="row"><span>Subtotal</span><span className="num">{naira(subtotal)}</span></div>
+          <div className="row">
             <span>{isDelivery ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : "Pickup"}</span>
-            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : naira(deliveryFee)}</span>
+            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : <span className="num">{naira(deliveryFee)}</span>}</span>
           </div>
-          <div className="sum-row sum-row--total"><span>Total</span><span>{naira(total)}</span></div>
-          {formError && <p className="error small" role="alert">{formError}</p>}
-          {hasErrors && !formError && <p className="error small" role="alert">Please check the fields marked in red.</p>}
-          <button className="btn btn--primary btn--block" type="submit">Pay {naira(total)}</button>
-          <p className="pay-trust">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            Secured by Paystack
-          </p>
-          <ul className="pay-methods" aria-label="Ways to pay">
+          <div className="row row--total"><span>Total</span><span className="num">{naira(total)}</span></div>
+          {formError && <p className="field-error formnote is-on" role="alert">{formError}</p>}
+          {hasErrors && !formError && <p className="field-error formnote is-on" role="alert">Please check the fields marked in red.</p>}
+          <button className="btn btn--primary btn--block" type="submit" id="pay-main">Pay {naira(total)}</button>
+          <p className="trust"><LockIcon />Secured by Paystack</p>
+          <ul className="methods" aria-label="Ways to pay">
             <li>Card</li><li>Bank transfer</li><li>USSD</li><li>OPay</li>
           </ul>
-          <p className="muted small pay-help">Debited but no confirmation? Don't pay again. <WhatsAppUs text="Hello, I was debited but didn't get an order confirmation.">WhatsApp us</WhatsAppUs> and we'll sort it out.</p>
+          <p className="muted small summary__help">Debited but no confirmation? Don't pay again. <WhatsAppUs text="Hello, I was debited but didn't get an order confirmation.">WhatsApp us</WhatsAppUs> and we'll sort it out.</p>
         </aside>
       </form>
 
@@ -393,5 +403,41 @@ export function Checkout() {
         </div>
       )}
     </main>
+    <PayBar total={total} formId="checkout-form" watchId="pay-main" />
+    </>
   );
+}
+
+function CheckoutSkeleton() {
+  return (
+    <main className="wrap page page--pay" aria-busy="true">
+      <div className="page__head">
+        <Link to="/" className="link small">Continue shopping</Link>
+        <h1>Checkout</h1>
+      </div>
+      <div className="checkout">
+        <div>
+          {[2, 3, 3].map((n, i) => (
+            <div className="panel" key={i}>
+              <Skel w="45%" h="2rem" />
+              {Array.from({ length: n }, (_, j) => (
+                <Skel key={j} h={52} r={14} style={{ marginTop: "1.1rem" }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <aside className="summary" aria-label="Order summary">
+          <h3>Your order</h3>
+          <Skel h={48} />
+          <Skel h={48} />
+          <button className="btn btn--primary btn--block" type="button" disabled>Pay</button>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+export function CheckoutGate() {
+  const ready = useReady();
+  return ready ? <Checkout /> : <CheckoutSkeleton />;
 }

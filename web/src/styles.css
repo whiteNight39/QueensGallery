@@ -46,17 +46,10 @@
 .sum-row--total { border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 0.7rem; font-weight: 600; font-size: 1.1rem; }
 
 /* Panels and forms */
-.page { padding-top: 32px; }
-legend { font-family: var(--display); font-weight: 600; font-size: 1.2rem; padding: 0; float: left; width: 100%; margin-bottom: 0.9rem; }
-legend + * { clear: both; }
 .day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .day-chips .chip { min-width: 84px; }
 .date-field input[type="date"] { margin-top: 4px; max-width: 260px; }
 .out-of-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.6rem; font-weight: 400; }
-.pay-trust { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin: 0.75rem 0 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--pine); }
-.pay-methods { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 0.6rem; padding: 0; }
-.pay-methods li { font-size: 0.75rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.45rem; color: var(--muted); background: #fff; }
-.pay-help { text-align: center; margin: 0; }
 .unit--days { max-width: 160px; }
 .unit--days input { padding-right: 3rem !important; }
 .option-row input, .place-search input {
@@ -68,12 +61,6 @@ legend + * { clear: both; }
 .toggle button { border: 0; background: none; border-radius: 9px; padding: 0.55rem 0.75rem; font-size: 0.9rem; font-weight: 500; color: var(--muted); line-height: 1.3; }
 .toggle button.is-on { background: var(--paper); color: var(--cranberry-dark); box-shadow: var(--shadow); font-weight: 600; }
 
-.checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-.checkout__summary { position: sticky; top: 84px; }
-.checkout__summary .btn { margin-top: 1rem; }
-.checkout__summary .center { margin-top: 0.6rem; }
-.summary-lines { list-style: none; margin: 0 0 0.6rem; padding: 0; }
-.summary-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-size: 0.94rem; }
 
 /* Modal */
 .modal { position: fixed; inset: 0; background: rgba(42, 29, 26, 0.5); z-index: 60; display: grid; place-items: center; padding: 16px; overflow-y: auto; }
@@ -219,8 +206,6 @@ legend + * { clear: both; }
 
 /* Mobile */
 @media (max-width: 860px) {
-  .checkout { grid-template-columns: 1fr; }
-  .checkout__summary { position: static; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .delivery-grid { grid-template-columns: 1fr; }
 }
