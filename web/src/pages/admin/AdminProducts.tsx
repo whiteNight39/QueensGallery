@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ProductArt } from "../../components/Art";
+import { Frame } from "../../components/Frame";
 import type { Product } from "../../data";
 import { naira } from "../../format";
 import { useStore } from "../../store";
@@ -68,7 +68,7 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 
         <div className="editor">
           <div className="editor__photo">
-            <ProductArt product={p} className="editor__art" />
+            <Frame product={p} shape="thumb" alt="" className="editor__art" />
             <label className="btn btn--ghost btn--block file-btn">
               {p.image ? "Change photo" : "Upload photo"}
               <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
@@ -137,7 +137,7 @@ export function AdminProducts() {
       <div className="admin-products">
         {products.map((p) => (
           <article key={p.id} className="admin-product panel">
-            <ProductArt product={p} className="admin-product__art" />
+            <Frame product={p} shape="thumb" alt="" className="admin-product__art" />
             <div className="admin-product__body">
               <div className="admin-product__top">
                 <h3>{p.name}</h3>

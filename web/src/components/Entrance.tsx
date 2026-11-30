@@ -9,6 +9,7 @@ import { Tick } from "./Brand";
 import { Cake } from "./Cake";
 import { flyToCart } from "./cartFx";
 import { Price } from "./Price";
+import { Skel } from "./Skel";
 import { useRoom, type RoomPick, type RoomRefs } from "./room";
 
 // The lights come on once per browser session. Decided here, outside React, so StrictMode's double effect cannot spoil it.
@@ -140,6 +141,49 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
   );
 }
 
+// A heading line of grey: the bar is 0.72em tall inside a 1em line, so it takes the room a line of text takes.
+const LINE: CSSProperties = { borderBlock: "0.14em solid transparent", backgroundClip: "padding-box" };
+
+/** The cake room while the catalogue loads: same grid and sizes as CakeRoom, grey shapes where the data goes. */
+function CakeRoomSkeleton() {
+  return (
+    <div className="wrap duo cakeroom" id="Cakes">
+      <div>
+        <p className="eyebrow">{copy.cakes.eyebrow}</p>
+        <h2>
+          <Skel w="80%" h="1em" style={LINE} />
+          <Skel w="55%" h="1em" className="skel--l2" style={LINE} />
+        </h2>
+        <p className="cakeroom__sub" aria-hidden="true">
+          <span style={{ display: "grid", gap: "0.65em", paddingBlock: "0.325em" }}>
+            <Skel w="92%" h="0.9em" />
+            <Skel w="70%" h="0.9em" />
+          </span>
+        </p>
+        <div className="opts">
+          {[0, 1, 2].map((i) => <Skel key={i} h={129} r={18} />)}
+        </div>
+        <div className="buy">
+          <span className="price num"><Skel w="3.8em" h="1.05em" /></span>
+          <button type="button" className="btn btn--primary" disabled>Add to cart</button>
+        </div>
+        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery or pickup day at checkout.</p>
+      </div>
+      <div className="plinthcol">
+        <div className="plinth">
+          <div className="plinth__ring">
+            <div className="plinth__slot">
+              <Cake sizes="1px" />
+            </div>
+          </div>
+        </div>
+        {/* No placard yet: an invisible one of the real size keeps the room height, so nothing below moves. */}
+        <div className="placard" aria-hidden="true" style={{ visibility: "hidden", height: 106.4 }} />
+      </div>
+    </div>
+  );
+}
+
 /** The top of the shop: the hero and the cake room share one wall and one lamp. */
 export function Entrance({ featured, loading }: { featured?: Product; loading?: boolean }) {
   const { products, delivery } = useStore();
@@ -149,7 +193,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
 
   const closed = ordersClosed(delivery.deadline);
   const fees = delivery.bands.map((b) => b.fee);
-  const plain = !featured;
+  const plain = !featured && !loading;
 
   // The room: the lamp, the travelling cake, the dust. The hook writes inline styles only; the classes are rendered here.
   const room = useRef<HTMLElement>(null);
@@ -210,30 +254,31 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
             {delivery.deadline && (
               <div>
                 <dt>{closed ? "Orders closed" : "Order by"}</dt>
-                <dd>{longDate(delivery.deadline)}</dd>
+                <dd>{loading ? <Skel w={90} h="1.1em" style={{ marginBlock: "0.225em" }} /> : longDate(delivery.deadline)}</dd>
               </div>
             )}
             {fees.length > 0 && (
               <div>
                 <dt>Delivery in Ife</dt>
-                <dd className="num">{feeRange(fees).replace("–", " to ")}</dd>
+                <dd className="num">{loading ? <Skel w={90} h="1.1em" style={{ marginBlock: "0.225em" }} /> : feeRange(fees).replace("–", " to ")}</dd>
               </div>
             )}
             <div>
               <dt>Pickup</dt>
-              <dd>Free</dd>
+              <dd>{loading ? <Skel w={90} h="1.1em" style={{ marginBlock: "0.225em" }} /> : "Free"}</dd>
             </div>
           </dl>
         </div>
-        {featured && (
+        {(featured || loading) && (
           <div className="hero__art" aria-hidden="true">
-            <div ref={heroSlot} className="slot">
+            <div ref={featured ? heroSlot : undefined} className="slot">
               <Cake product={featured} sizes="(min-width: 900px) 29rem, 1px" />
             </div>
           </div>
         )}
       </div>
 
+      {loading && !featured && <CakeRoomSkeleton />}
       {featured && (
         <CakeRoom
           product={featured}

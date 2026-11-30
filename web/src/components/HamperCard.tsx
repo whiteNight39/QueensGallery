@@ -8,6 +8,7 @@ import { flyToCart } from "./cartFx";
 import { Frame } from "./Frame";
 import { useSeen } from "./motion";
 import { Price } from "./Price";
+import { Skel } from "./Skel";
 
 const PEEK = 5;
 
@@ -104,6 +105,26 @@ export function HamperCard({ product }: { product: Product }) {
           <button type="button" className={"btn btn--primary" + (added ? " is-added" : "")} onClick={add}>
             {added ? <>Added <Tick /></> : "Add to cart"}
           </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** A hamper row while the catalogue loads: the same grid as HamperCard, grey shapes in place of the arch and text. */
+export function HamperSkeleton() {
+  return (
+    <article className="hamper">
+      <div className="exhibit">
+        <Skel h="auto" style={{ aspectRatio: "4 / 5", borderRadius: "999px 999px 18px 18px" }} />
+      </div>
+      <div className="hamper__body">
+        <Skel w="55%" h="2rem" />
+        <Skel w="90%" h="1em" style={{ marginTop: "0.6rem" }} />
+        <Skel w="70%" h="1em" style={{ marginTop: "0.6rem" }} />
+        <div className="buy">
+          <Skel w={150} h="2.6rem" />
+          <button type="button" className="btn btn--primary" disabled>Add to cart</button>
         </div>
       </div>
     </article>

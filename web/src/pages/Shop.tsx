@@ -3,13 +3,14 @@ import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
 import { CakeRoom, Entrance } from "../components/Entrance";
 import { usePhoto } from "../components/Frame";
-import { HamperCard } from "../components/HamperCard";
+import { HamperCard, HamperSkeleton } from "../components/HamperCard";
 import { useSeen } from "../components/motion";
 import { calm } from "../fx";
 import { mapsLink } from "../geo";
 import { showPhone } from "../phone";
 import { YEAR_ROUND } from "../photos";
 import { copy, SHOW_YEAR_ROUND } from "../season";
+import { useReady } from "../loading";
 import { useStore } from "../store";
 
 /** A section's eyebrow, heading and line. Calls useSeen itself so its element exists when the effect runs. */
@@ -121,7 +122,39 @@ function FindUs() {
   );
 }
 
+/** How ordering works. Fixed text, so it shows while the catalogue loads too. */
+function Steps() {
+  return (
+    <section className="steps" aria-label="How ordering works">
+      <ol className="wrap">
+        <li><span className="steps__n">1</span><p><b>Choose</b>a cake or hamper</p></li>
+        <li><span className="steps__n">2</span><p><b>Pay securely</b>by card, transfer or OPay</p></li>
+        <li><span className="steps__n">3</span><p><b>We bake and deliver</b>on the day you pick</p></li>
+      </ol>
+    </section>
+  );
+}
+
+/** The shop while the catalogue loads: real text where it is fixed, grey shapes where data goes, nothing below the hampers. */
+function ShopSkeleton() {
+  return (
+    <main aria-busy="true">
+      <Entrance loading />
+      <Steps />
+      <section className="room room--2 sec" id="Hampers">
+        <div className="room__wall" />
+        <div className="room__vig" />
+        <div className="wrap">
+          <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
+          <div className="hampers"><HamperSkeleton /><HamperSkeleton /></div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 export function Shop() {
+  const ready = useReady();
   const { products } = useStore();
   const visible = products.filter((p) => p.visible);
   const cakes = visible.filter((p) => p.category === "Cakes");
@@ -129,17 +162,13 @@ export function Shop() {
   const moreCakes = cakes.slice(1);
   const hampers = visible.filter((p) => p.category !== "Cakes");
 
+  if (!ready) return <ShopSkeleton />;
+
   return (
     <main>
-      <Entrance featured={featured} loading={false} />
+      <Entrance featured={featured} />
 
-      <section className="steps" aria-label="How ordering works">
-        <ol className="wrap">
-          <li><span className="steps__n">1</span><p><b>Choose</b>a cake or hamper</p></li>
-          <li><span className="steps__n">2</span><p><b>Pay securely</b>by card, transfer or OPay</p></li>
-          <li><span className="steps__n">3</span><p><b>We bake and deliver</b>on the day you pick</p></li>
-        </ol>
-      </section>
+      <Steps />
 
       {moreCakes.length > 0 && (
         <section className="room room--2 sec">
@@ -194,7 +223,7 @@ export function Shop() {
       <FindUs />
 
       {visible.length === 0 && (
-        <section className="wrap shelf"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
+        <section className="sec wrap"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
       )}
     </main>
   );
