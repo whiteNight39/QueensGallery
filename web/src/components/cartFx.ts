@@ -2,6 +2,11 @@
 import { calm } from "../fx";
 
 function bump() {
+  // One frame later, so it lands after React commits the fab's is-on class and the new count badges.
+  requestAnimationFrame(bumpNow);
+}
+
+function bumpNow() {
   document.querySelectorAll<HTMLElement>(".fab, .cart-btn .count").forEach((el) => {
     el.classList.remove("is-bump");
     void el.offsetWidth; // restart the animation on repeated adds

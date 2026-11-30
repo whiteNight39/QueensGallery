@@ -202,3 +202,10 @@ Every visible product **not** in Cakes renders as a `HamperCard`. Section: `<sec
 - [ ] Commit: `Shop loading state; shop assembled`
 
 **Stop. Gate 2 (`review-gates.md`).**
+
+## Decisions at the gate
+
+Gate 2 (30 Nov 2026), after the reviewer's findings:
+
+1. **`npm run perf` takes its byte sums from a first-view load with no click.** The spec measures the "first view (before scrolling)". On slow connections lazy loading starts images about 2500px below the screen, and the click on "Add to cart" scrolls the page about 900px, which pulled in `hamper-friends-720` and counted it against the budget. `perf.mjs` now loads the page once, waits for network idle without touching it, and sums images, total and the other byte lines from that run. A second load, with the click, is kept for the timing lines only (headline visible, add to cart responds, layout shift).
+2. **`hamper-family-720.webp` re-encoded** from 94 KB to 53 KB at the same 720px width (a 0.4px blur and quality 45), checked side by side: still clean at 2x on a phone. Credits unchanged.

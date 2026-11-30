@@ -10,38 +10,49 @@ const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets
 const KB = 1024;
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark" });
-const page = await ctx.newPage();
-const cdp = await ctx.newCDPSession(page);
-await cdp.send("Network.enable");
-await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
-await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
-await page.addInitScript(() => {
-  window.__cls = 0;
-  new PerformanceObserver((l) => {
-    for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
-  }).observe({ type: "layout-shift", buffered: true });
-});
+// One throttled phone session. Layout shift is watched from the start.
+async function session() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark" });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const reqs = new Map(); // requestId -> { type, url, size }
+  cdp.on("Network.responseReceived", (e) => reqs.set(e.requestId, { type: e.type, url: e.response.url, size: 0 }));
+  cdp.on("Network.loadingFinished", (e) => { const r = reqs.get(e.requestId); if (r) r.size = e.encodedDataLength; });
+  return { ctx, page, reqs };
+}
 
-const reqs = new Map(); // requestId -> { type, url, size }
-cdp.on("Network.responseReceived", (e) => reqs.set(e.requestId, { type: e.type, url: e.response.url, size: 0 }));
-cdp.on("Network.loadingFinished", (e) => { const r = reqs.get(e.requestId); if (r) r.size = e.encodedDataLength; });
+// Run 1: the first view, before scrolling (spec section 11). No clicking: a click scrolls the page and pulls in photos further down.
+// Byte sums come from this run only.
+const first = await session();
+const reqs = first.reqs;
+await first.page.goto(`${BASE}/#/`, { waitUntil: "commit" });
+await first.page.locator("h1").first().waitFor({ state: "visible", timeout: 60000 });
+await first.page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
+await new Promise((r) => setTimeout(r, 500));
 
+// Run 2: timing only. Click "Add to cart" and wait for the confirmation.
+const timed = await session();
 const t0 = Date.now();
-await page.goto(`${BASE}/#/`, { waitUntil: "commit" });
-const headline = page.locator("h1").first();
-await headline.waitFor({ state: "visible", timeout: 60000 });
+await timed.page.goto(`${BASE}/#/`, { waitUntil: "commit" });
+await timed.page.locator("h1").first().waitFor({ state: "visible", timeout: 60000 });
 const headlineMs = Date.now() - t0;
-
-const add = page.getByRole("button", { name: "Add to cart" }).first();
+const add = timed.page.getByRole("button", { name: "Add to cart" }).first();
 await add.waitFor({ state: "attached", timeout: 60000 });
 await add.click();
-await page.getByText("Added", { exact: false }).first().waitFor({ state: "visible", timeout: 60000 });
+await timed.page.getByText("Added", { exact: false }).first().waitFor({ state: "visible", timeout: 60000 });
 const addMs = Date.now() - t0;
-
-await page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
-await new Promise((r) => setTimeout(r, 500));
+await timed.page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
+const page = timed.page;
 
 const sum = (pred) => [...reqs.values()].filter(pred).reduce((n, r) => n + r.size, 0);
 const total = sum(() => true);

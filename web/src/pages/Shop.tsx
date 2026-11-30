@@ -1,4 +1,4 @@
-import { WhatsAppIcon } from "../components/Brand";
+import { Logomark, WhatsAppIcon } from "../components/Brand";
 import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
 import { CakeRoom, Entrance } from "../components/Entrance";
@@ -65,6 +65,11 @@ function YearTile({ tile, index }: { tile: (typeof YEAR_ROUND)[number]; index: n
   return (
     <figure ref={ref} className="rise" style={{ "--i": index } as React.CSSProperties}>
       <div className={cls}>
+        {status === "off" && (
+          <div className="frame__blank pat">
+            <Logomark />
+          </div>
+        )}
         {status !== "off" && (
           <img ref={imgRef} src={tile.photo} alt={tile.alt} loading="lazy" decoding="async" width="360" height="360" onLoad={onLoad} onError={onError} />
         )}

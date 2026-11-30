@@ -1,6 +1,6 @@
 /* shell: demo banner, season bar, header, footer */
-.demo-banner { background: #0b0305; color: #e9d8cf; font-size: 0.82rem; text-align: center; padding: 0.45rem var(--gl); }
-.demo-banner a { color: var(--yellow); font-weight: 600; }
+.demo-banner { background: #0b0305; color: #e9d8cf; font-size: 0.82rem; text-align: center; padding: 0 var(--gl); }
+.demo-banner a { display: inline-flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; }
 
 /* season bar and header */
 .season { background: var(--bar); color: var(--bar-text); font-size: 0.84rem; }
@@ -62,7 +62,7 @@
 .entrance { padding-top: var(--head-h); }
 .duo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 .hero { min-height: min(100svh - 150px, 760px); padding-block: clamp(1.4rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
-.hero__script { font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); text-shadow: 0 0 26px color-mix(in srgb, var(--script-c) 45%, transparent); }
+.hero__script { white-space: nowrap; font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); text-shadow: 0 0 26px color-mix(in srgb, var(--script-c) 45%, transparent); }
 :root[data-mode="day"] .hero__script { text-shadow: none; }
 .hero h1 { font-size: min(7rem, 7.7vw); line-height: 0.9; margin-top: 0.7rem; }
 .hero h1 span { display: block; }
@@ -200,7 +200,7 @@
 .find { background: var(--teal-room); color: var(--ivory); --head: var(--ivory); --muted: rgba(253, 244, 235, 0.8); --pat: rgba(202, 247, 226, 0.07); --line: rgba(253, 244, 235, 0.2); --focus: var(--yellow); }
 .find__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); }
 .find p { margin-top: 1rem; color: var(--muted); font-size: 1.1rem; max-width: 28rem; }
-.find__list > div { padding: 1rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; }
+.find__list > div { padding: 1rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
 .find__list dt { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mint); padding-top: 0.2rem; }
 .find__list a, .find .wa-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: inherit; font-weight: 700; }
 

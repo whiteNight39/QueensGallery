@@ -70,7 +70,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
   onPick?.({ scale: scaleOf(product, option), loaf: frameFor(product, option) === "loaf", turns: photoFor(product, option)?.topDown === true });
 
   const anyInches = product.options.some((o) => inchesOf(o.label) !== undefined);
-  const shownInches = inches ?? lastInches ?? inchesOf(highest(product.options).label);
+  const shownInches = inches ?? lastInches ?? product.options.map((o) => inchesOf(o.label)).find((n) => n !== undefined);
 
   return (
     <div className="wrap duo cakeroom" id={id}>
@@ -113,7 +113,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
       </div>
       <div className="plinthcol">
         <div className="plinth" style={{ "--s": scaleOf(product, option) } as CSSProperties}>
-          {anyInches && (
+          {anyInches && shownInches !== undefined && (
             <span ref={refs?.dim as RefObject<HTMLSpanElement> | undefined} className={"dim" + (inches === undefined ? " is-off" : "")}>{shownInches} inches across</span>
           )}
           <div className="plinth__ring">
