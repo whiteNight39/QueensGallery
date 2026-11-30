@@ -1,3 +1,5 @@
+Superseded on 29 Nov 2026 by `docs/ui-proposal/`. Kept for history.
+
 # Visual design brief
 
 Everything from the visual review of 29 Nov 2026, kept so the final look can be applied in one go. Nothing here is built yet.
