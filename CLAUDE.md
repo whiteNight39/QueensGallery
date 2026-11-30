@@ -58,7 +58,7 @@ The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_ca
 **From her Christmas flier (29 Nov 2026), now on the site and in the seeds:**
 - Santa 4 Family ₦150,000 and Santa 4 Friends ₦75,000 (her 23 Nov list said ₦130,000 and ₦65,000; the flier is newer). Both spelled "Santa 4".
 - Santa 4 Family: 5kg Golden Sella Basmati, Peak milk, complimentary cards.
-- Contact: WhatsApp +234 815 164 5058 and Instagram @queensgallery_cake are set as the defaults. She also has @queensgallery_dine and TikTok @Queensgallery_ile ife. Location wording: "Ibadan road, just before new Diganga hostel".
+- Contact: WhatsApp +234 815 164 5058 (also the call number) and Instagram @queensgallery_cake are set as the defaults. Confirmed 30 Nov 2026: `_cake`, not the letterhead's `_cakes`. She also has @queensgallery_dine and TikTok @Queensgallery_ile ife. Location wording: "Ibadan road, just before new Diganga hostel".
 - `V6` and `V10` were edited in place for this: no real database has applied them yet. Once one has, changes need a new migration.
 
 **Not yet reflected** (visual work waits for the design pass):
@@ -80,7 +80,7 @@ The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_ca
 3. Santa 4 Family: does it include the 8″ cake or a loaf? (Her list says "8″ rich fruity Christmas cake loaf".) Were Baskets and Net removed on purpose?
 4. Is the business CAC-registered (affects the Paystack account type and cap)?
 5. Does she absorb the Paystack fee or pass it on?
-6. Contact: from the flier (above). Confirm the shop should link @queensgallery_cake, not @queensgallery_dine.
+6. Contact: settled (above). Adding @queensgallery_dine and the TikTok needs a data change; planned for after the UI build.
 7. Photos for each product. The flier has product shots of the three cake sizes and the hamper; she'll upload her own through the admin.
 
 **Questions doc sent to her:** `.docs/bakery-site/what-we-need-from-you.docx` in the Thrive repo folder (contact, story, servings, alcohol, hamper sizes, capacity and closed days, CAC, Paystack fee, international cards, rules). Daily order caps, closed days and an admin "due today" bake list are the next likely features (from the 29 Nov 2026 review).
