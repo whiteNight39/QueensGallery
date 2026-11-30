@@ -35,7 +35,10 @@ img, svg { display: block; max-width: 100%; }
 .btn--sm { min-height: 44px; padding: 0 1.1rem; font-size: 0.94rem; }
 .btn--block { width: 100%; }
 .btn.is-added { background: var(--teal); color: var(--ivory); box-shadow: none; }
-.btn.is-busy { pointer-events: none; opacity: 0.85; }
+.btn.is-busy { pointer-events: none; opacity: 0.85; position: relative; }
+/* L7: the resting label stays in the layout, unseen, so the button keeps its width; the waiting words sit on top */
+.btn.is-busy .btn__rest { visibility: hidden; }
+.btn__busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.55rem; }
 .spin { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn:disabled { opacity: 0.55; cursor: default; box-shadow: none; }

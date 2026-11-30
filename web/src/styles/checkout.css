@@ -69,7 +69,7 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 .map-help { margin: 0; font-weight: 400; }
 .map-coords { margin: 0.4rem 0 1rem; font-variant-numeric: tabular-nums; }
 .map-picker { display: grid; gap: 0.5rem; }
-.place-search-hold { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); }
+.place-search-hold { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line-strong); } /* with .skel: shimmers while the map chunk loads */
 @media (max-width: 640px) { .map, .map-load { height: 280px; } }
 
 /* pins: the same in both modes */

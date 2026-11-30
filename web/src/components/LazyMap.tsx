@@ -16,7 +16,7 @@ function MapFallback() {
   if (!MAP_HAS_SEARCH) return load;
   return (
     <div className="map-picker">
-      <div className="place-search-hold" aria-hidden="true" />
+      <div className="place-search-hold skel" aria-hidden="true" />
       {load}
     </div>
   );

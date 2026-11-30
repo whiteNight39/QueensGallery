@@ -282,8 +282,8 @@ export function Checkout() {
                     {/* A gift buyer is rarely standing at the recipient's door (or in Ife at all). */}
                     {!f.isGift && (
                       <button type="button" className={"btn btn--ghost btn--sm" + (locating ? " is-busy" : "")} onClick={useMyLocation} disabled={locating}>
-                        {locating && <i className="spin" />}
-                        {locating ? "Finding you…" : "Use my current location"}
+                        <span className="btn__rest">Use my current location</span>
+                        {locating && <span className="btn__busy"><i className="spin" />Finding you…</span>}
                       </button>
                     )}
                     {km !== undefined && (
@@ -406,7 +406,7 @@ export function Checkout() {
             <p className="muted">On the live site this step opens Paystack's secure checkout, where your customer pays by card, transfer, USSD or OPay. Nothing is charged in this demo.</p>
             <div className="modal__actions">
               <button className="btn btn--ghost" disabled={processing} onClick={() => setPaying(false)}>Cancel</button>
-              <button className={"btn btn--primary" + (processing ? " is-busy" : "")} disabled={processing} onClick={pay}>{processing && <i className="spin" />}{processing ? "Confirming…" : "Simulate successful payment"}</button>
+              <button className={"btn btn--primary" + (processing ? " is-busy" : "")} disabled={processing} onClick={pay}><span className="btn__rest">Simulate successful payment</span>{processing && <span className="btn__busy"><i className="spin" />Confirming…</span>}</button>
             </div>
           </div>
         </div>
