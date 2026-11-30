@@ -20,17 +20,6 @@
 .icon-btn { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 0.2rem 0.5rem; color: var(--muted); border-radius: 8px; }
 .icon-btn:hover { color: var(--ink); background: var(--cream); }
 
-/* Header (the shop header, banner and footer are in styles/shop.css; the admin still uses .brand) */
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); }
-.brand--center { justify-content: center; width: 100%; margin-bottom: 1.25rem; }
-.brand__mark {
-  width: 38px; height: 38px; border-radius: 10px; background: var(--cranberry); color: var(--cream);
-  display: grid; place-items: center; font-family: var(--display); font-size: 1.3rem; font-weight: 600;
-}
-.brand--small .brand__mark { width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
-.brand__name { display: block; font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.1; }
-.brand__tag { display: block; font-size: 0.75rem; color: var(--muted); }
-
 /* Shop */
 
 .sum-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; }
@@ -48,21 +37,6 @@
 /* Modal */
 
 /* Admin */
-.admin-login { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: linear-gradient(160deg, var(--cranberry-soft), var(--cream)); }
-.admin-login__box { width: min(400px, 100%); padding: 28px; box-shadow: var(--shadow); }
-.admin-login__box .back { margin: 1rem 0 0; }
-.admin { min-height: 100vh; }
-.admin__bar { background: var(--ink); color: #f1e7dc; position: sticky; top: 0; z-index: 20; }
-.admin__bar-inner { display: flex; align-items: center; gap: 24px; min-height: 58px; flex-wrap: wrap; }
-.admin__bar .brand { color: #fff; }
-.admin__nav { display: flex; gap: 4px; flex: 1; }
-.admin__nav a { white-space: nowrap; color: #d8cabd; text-decoration: none; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.92rem; font-weight: 500; display: inline-flex; align-items: center; gap: 0.4rem; }
-.admin__nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-.admin__nav a.active { color: #fff; background: rgba(255, 255, 255, 0.12); }
-.pill { background: var(--gold); color: var(--ink); font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center; }
-.admin__actions { display: flex; gap: 16px; }
-.admin__actions .link-btn { color: #d8cabd; font-size: 0.86rem; }
-.admin__main { padding-top: 28px; padding-bottom: 64px; }
 .admin__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .admin__head h1 { margin: 0; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .admin__head-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
@@ -158,9 +132,6 @@
   .order-cards { display: block; }
   .editor { grid-template-columns: 1fr; }
   .editor__photo { max-width: 260px; margin: 0 auto; width: 100%; }
-  .admin__bar-inner { gap: 8px 16px; padding-top: 8px; padding-bottom: 8px; }
-  .admin__nav { order: 3; flex-basis: 100%; flex-wrap: wrap; }
-  .admin__actions { margin-left: auto; }
   .admin-products { grid-template-columns: 1fr; }
   .admin-product__art { width: 96px; height: 80px; }
   .bands__head, .band-row { grid-template-columns: 1fr 1.2fr 36px; }

@@ -1,0 +1,35 @@
+/* admin: calm, no pattern, no effects (the pattern is on the sign-in page only) */
+
+/* sign-in */
+.admin-login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.admin-login > .mode { position: absolute; top: 16px; right: 16px; }
+.panel.admin-login__box { width: min(400px, 100%); margin: 0; display: grid; gap: 1.1rem; box-shadow: var(--shadow); }
+.admin-login__box .brand-svg { width: 150px; margin-inline: auto; color: var(--head); }
+.admin-login__tag { margin-top: 0.4rem; text-align: center; }
+.admin-login__box .field { margin-top: 0; }
+.admin-login__box .link { justify-self: center; }
+
+/* bar */
+.adminbar { position: sticky; top: 0; z-index: 40; background: var(--maroon); color: var(--ivory); }
+:root[data-mode="night"] .adminbar { background: #1f0a10; box-shadow: 0 1px 0 var(--line); }
+.adminbar__in { display: flex; align-items: center; gap: 1rem; min-height: 60px; }
+.adminbar__logo { display: flex; align-items: center; min-height: 44px; gap: 0.6rem; font-weight: 700; flex: none; text-decoration: none; }
+.adminbar__logo .brand-svg { width: 30px; }
+.adminbar nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.adminbar nav a { padding: 0 0.9rem; min-height: 44px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.94rem; white-space: nowrap; color: rgba(253, 244, 235, 0.8); }
+.adminbar nav a.active { background: rgba(253, 244, 235, 0.14); color: var(--ivory); }
+.adminbar .count { background: var(--yellow); color: var(--maroon-deep); }
+.adminbar .mode { border-color: rgba(253, 244, 235, 0.5); color: var(--ivory); }
+.adminbar__actions { display: flex; align-items: center; gap: 0.3rem; flex: none; }
+.adminbar__btn { min-height: 44px; padding: 0 0.7rem; border-radius: 999px; font-weight: 600; font-size: 0.94rem; white-space: nowrap; color: rgba(253, 244, 235, 0.8); transition: color 0.2s, background-color 0.2s; }
+.adminbar__btn:hover { color: var(--ivory); background: rgba(253, 244, 235, 0.08); }
+.adminbar :focus-visible { outline-color: var(--yellow); }
+
+@media (max-width: 640px) {
+  .adminbar__in { flex-wrap: wrap; gap: 0 0.6rem; padding-top: 6px; padding-bottom: 6px; min-height: 0; }
+  .adminbar__actions { margin-left: auto; }
+  .adminbar nav { order: 3; flex: 1 0 100%; }
+}
+@media (max-width: 560px) {
+  .adminbar__name { display: none; }
+}
