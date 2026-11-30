@@ -102,7 +102,7 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 
 ## Decisions at the gate
 
-Gate 3 (1 Dec 2026), after the reviewer's findings. Accepted deviations from the mock:
+Gate 3 (30 Nov 2026), after the reviewer's findings. Accepted deviations from the mock:
 
 1. **`.summary`** is static, and sticky from 900px. `.summary .trust` shows on phones, as the mock does.
 2. **`.open`** animates `grid-template-rows`, which is on README rule 12's exception list. It is instant under reduced motion.
@@ -117,3 +117,6 @@ Carried to Stage 5, from the reviewer's notes:
 - A busy button's width changes ("Use my current location" goes from 205px to 158px). The spec's L7 says it keeps its width.
 - The out-of-range fee cell prints "—" (`Checkout.tsx:387`); decide at the final gate.
 - At 390 the floating cart covers the first ticket price when the cart is not empty; after a real order it is hidden.
+- While the map chunk loads, `.place-search-hold` looks like an empty input that does nothing when tapped. Consider the `.sk` shimmer if it reads as broken on a real phone.
+
+**Gate 3 passed** on 9507c27 (re-check).
