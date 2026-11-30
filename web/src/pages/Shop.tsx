@@ -25,10 +25,14 @@ function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; 
   );
 }
 
-/** The gift section. Its two refs live here so each element exists when useSeen runs. */
+/**
+ * The gift section. Its two refs live here so each element exists when useSeen runs.
+ * The card is watched, not its message, as in the mock: Chrome counts the message's own clip-path,
+ * so a hidden message never counts as in view and would never be written.
+ */
 function GiftSection({ target }: { target: string }) {
   const copyRef = useSeen<HTMLDivElement>();
-  const msgRef = useSeen<HTMLParagraphElement>();
+  const artRef = useSeen<HTMLDivElement>();
   return (
     <section className="sec giftroom pat">
       <div className="wrap gift">
@@ -44,9 +48,8 @@ function GiftSection({ target }: { target: string }) {
             Choose a gift
           </button>
         </div>
-        <div className="gift__art">
+        <div ref={artRef} className="gift__art">
           <CardNote
-            msgRef={msgRef}
             msgClassName="write"
             style={{ "--tilt": "-5deg" } as React.CSSProperties}
             message="Merry Christmas, Mummy. With love from all of us in Lagos."

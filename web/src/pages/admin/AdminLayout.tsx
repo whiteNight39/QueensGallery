@@ -71,7 +71,7 @@ export function AdminLayout() {
         </div>
       </header>
       <OfflineNote />
-      <main key={pathname} className="wrap page"><Outlet /></main>
+      <main key={pathname} className="wrap page page-in"><Outlet /></main>
     </>
   );
 }

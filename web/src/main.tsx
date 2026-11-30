@@ -28,13 +28,17 @@ function ScrollToTop() {
 }
 
 function ShopLayout() {
+  // Checkout and confirmation fade in on arrival; the shop does not, because the room has its own intro.
+  // Keyed by route, so a skeleton turning into content on the same route does not fade again.
+  const { pathname } = useLocation();
+  const onShop = pathname !== "/checkout" && !pathname.startsWith("/order");
   return (
     <>
       <DemoBanner />
       <SeasonBar />
       <SiteHeader />
       <OfflineNote />
-      <Outlet />
+      <div key={pathname} className={onShop ? undefined : "page-in"}><Outlet /></div>
       <SiteFooter />
       <CartFab />
       <AddedToast />

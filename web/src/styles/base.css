@@ -114,8 +114,11 @@ img, svg { display: block; max-width: 100%; }
 /* motion helpers */
 .rise.is-await { opacity: 0; transform: translateY(20px); }
 .rise.is-seen { opacity: 1; transform: none; transition: opacity 0.7s var(--ease), transform 0.8s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
-.write.is-await { clip-path: inset(0 100% 0 0); }
-.write.is-seen { clip-path: inset(0 -5% 0 0); transition: clip-path 2.4s cubic-bezier(0.4, 0, 0.4, 1) 0.3s; }
+.is-await .write { clip-path: inset(0 100% 0 0); }
+.is-seen .write { clip-path: inset(0 -5% 0 0); transition: clip-path 2.4s cubic-bezier(0.4, 0, 0.4, 1) 0.3s; }
+/* a page change fades in (M16). A fade only: a transform on the page wrapper would misplace fixed things inside it. */
+.page-in { animation: page-in 0.4s ease; }
+@keyframes page-in { from { opacity: 0; } }
 @keyframes lights { 0% { opacity: 0; } 22% { opacity: 0.7; } 27% { opacity: 0.08; } 36% { opacity: 0.9; } 41% { opacity: 0.3; } 52%, 100% { opacity: 1; } }
 ::view-transition { pointer-events: none; } /* a mode change never blocks a tap */
 :root.vt-mode::view-transition-old(root) { animation: none; }

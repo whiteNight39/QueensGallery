@@ -21,6 +21,7 @@ export function HamperCard({ product }: { product: Product }) {
   const listId = useId();
   const [optionId, setOptionId] = useState(() => highest(product.options).id);
   const [added, setAdded] = useState(0);
+  const [rolled, setRolled] = useState(false); // the price rolls in on a size change only, not when the page first shows it
   const [open, setOpen] = useState(false);
 
   // If the owner edits the hamper so the chosen size is gone, fall back to the highest-priced one.
@@ -89,7 +90,7 @@ export function HamperCard({ product }: { product: Product }) {
                 className="opt"
                 role="radio"
                 aria-checked={o.id === option.id}
-                onClick={() => setOptionId(o.id)}
+                onClick={() => { if (o.id === option.id) return; setOptionId(o.id); setRolled(true); }}
               >
                 <b>{o.label}</b>
                 <span className="num">{naira(o.price)}</span>
@@ -100,7 +101,7 @@ export function HamperCard({ product }: { product: Product }) {
 
         <div className="buy">
           <span className="price num" aria-live="polite">
-            <span key={option.id} className="price__v is-in"><Price amount={option.price} /></span>
+            <span key={option.id} className={"price__v" + (rolled ? " is-in" : "")}><Price amount={option.price} /></span>
           </span>
           <button type="button" className={"btn btn--primary" + (added ? " is-added" : "")} onClick={add}>
             {added ? <>Added <Tick /></> : "Add to cart"}

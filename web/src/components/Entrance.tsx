@@ -44,6 +44,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
   const { addToCart } = useStore();
   const [optionId, setOptionId] = useState(() => highest(product.options).id);
   const [added, setAdded] = useState(0);
+  const [rolled, setRolled] = useState(false); // the price rolls in on a size change only, not when the page first shows it
   const [lastInches, setLastInches] = useState<number | undefined>(undefined);
 
   // If the owner edits the cake so the chosen size is gone, fall back to the highest-priced one.
@@ -92,7 +93,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
                 className="opt"
                 role="radio"
                 aria-checked={o.id === option.id}
-                onClick={() => setOptionId(o.id)}
+                onClick={() => { if (o.id === option.id) return; setOptionId(o.id); setRolled(true); }}
               >
                 <i style={outline(product, o)} />
                 <b>{o.label}</b>
@@ -103,7 +104,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick }: {
         )}
         <div className="buy">
           <span className="price num" aria-live="polite">
-            <span key={option.id} className="price__v is-in"><Price amount={option.price} /></span>
+            <span key={option.id} className={"price__v" + (rolled ? " is-in" : "")}><Price amount={option.price} /></span>
           </span>
           <button type="button" className={"btn btn--primary" + (added ? " is-added" : "")} onClick={add}>
             {added ? <>Added <Tick /></> : "Add to cart"}
