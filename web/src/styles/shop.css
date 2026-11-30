@@ -173,6 +173,29 @@
 .inside li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 6px; height: 6px; border-radius: 50%; background: var(--script-c); }
 .hamper .buy { max-width: 32rem; }
 
+/* bulk band: lavender in both modes, like a lit sign */
+.bulk { background: var(--lavender); color: var(--maroon-deep); --pat: rgba(83, 32, 41, 0.09); }
+.bulk__in { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; padding-block: clamp(1.8rem, 4vw, 2.8rem); }
+.bulk h3 { color: var(--maroon-deep); max-width: 34rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.3rem); }
+.btn.wa-link { text-decoration: none; }
+.wa-link--pending.btn { opacity: 0.6; }
+
+/* gift */
+.giftroom { background: var(--gift-room); overflow: clip; } /* clips the card's 120% glow so the page cannot scroll sideways */
+:root[data-mode="day"] .giftroom { --head: #2c5244; --muted: #3f5a4f; --text: #1d3229; --line-strong: rgba(44, 82, 68, 0.6); --pat: rgba(56, 97, 80, 0.1); color: var(--text); }
+.gift { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.gift__copy p { margin: 1rem 0 1.6rem; color: var(--muted); font-size: 1.1rem; max-width: 30rem; }
+.gift__art { display: grid; place-items: center; min-height: 20rem; position: relative; }
+.gift__art::before { content: ""; position: absolute; width: 120%; aspect-ratio: 1; background: radial-gradient(closest-side, var(--light), transparent 70%); pointer-events: none; }
+
+/* all year */
+.year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); }
+.year figure { display: grid; justify-items: center; text-align: center; gap: 1rem; }
+.tondo { width: min(100%, 14rem); aspect-ratio: 1; border-radius: 50%; box-shadow: var(--shadow), 0 0 0 1px var(--line), 0 0 60px -10px var(--light); }
+.year figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.35rem; color: var(--head); }
+.year figcaption span { font-size: 0.92rem; color: var(--muted); }
+.year__cta { margin-top: 2.5rem; text-align: center; }
+
 /* entrance: small screens */
 @media (max-width: 899px) {
   .duo { grid-template-columns: minmax(0, 1fr); }
@@ -193,10 +216,14 @@
   .steps ol { grid-template-columns: minmax(0, 1fr); }
   .steps li { padding-block: 0.9rem; }
   .steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .gift { grid-template-columns: minmax(0, 1fr); }
+  .gift__art { min-height: 16rem; }
 }
 @media (max-width: 560px) {
   .facts-row { gap: 0.6rem 1.4rem; }
   .hero__cta .btn { flex: 1; padding: 0 1rem; }
   .inside ul { columns: 1; }
   .buy .btn { flex: 1; }
+  .year { grid-template-columns: minmax(0, 1fr); }
+  .year figure { grid-template-columns: 6.5rem minmax(0, 1fr); text-align: left; justify-items: start; align-items: center; }
 }
