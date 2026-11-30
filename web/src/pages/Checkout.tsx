@@ -215,6 +215,7 @@ export function Checkout() {
                 <label htmlFor="f-phone">Phone</label>
                 <input {...a11y("phone")} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="0803 123 4567" />
                 {err("phone")}
+                <small className="muted">We'll call or WhatsApp this number about your order.</small>
               </div>
               <div className="field">
                 <label htmlFor="f-email">Email</label>
@@ -222,7 +223,6 @@ export function Checkout() {
                 {errors.email ? err("email") : <small className="muted">For your Paystack receipt.</small>}
               </div>
             </div>
-            <p className="muted small">We'll call or WhatsApp this number about your order.</p>
           </fieldset>
 
           <fieldset className="panel">

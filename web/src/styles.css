@@ -163,8 +163,6 @@
   .admin__actions { margin-left: auto; }
   .admin-products { grid-template-columns: 1fr; }
   .admin-product__art { width: 96px; height: 80px; }
-  .modal__box { padding: 20px; }
-  .map { height: 280px; }
   .bands__head, .band-row { grid-template-columns: 1fr 1.2fr 36px; }
 }
 }

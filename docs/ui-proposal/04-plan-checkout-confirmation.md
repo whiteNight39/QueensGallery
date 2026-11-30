@@ -99,3 +99,21 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 - [ ] `npm run shots` and `npm run shots -- --slow`; overflow 0 everywhere, no console errors. Look at every checkout and confirmation picture in both modes beside the mock's. Commit any fixes: `Checkout and confirmation fixes`
 
 **Stop. Gate 3 (`review-gates.md`).**
+
+## Decisions at the gate
+
+Gate 3 (1 Dec 2026), after the reviewer's findings. Accepted deviations from the mock:
+
+1. **`.summary`** is static, and sticky from 900px. `.summary .trust` shows on phones, as the mock does.
+2. **`.open`** animates `grid-template-rows`, which is on README rule 12's exception list. It is instant under reduced motion.
+3. **The card message field** is `div.field` + `label htmlFor`, with "(optional)" in an `<em>`.
+4. **The pin colour** is four values on two lines. `pin-drop` stays on the inner pin (drag tested, no replay). The tiles cover the "Loading the map" text by intent.
+5. **The confirmation** keeps the `.ticket__sum` wrapper. It says "Delivery" without km when there is no distance. Its loading state has no side column.
+6. **The WhatsApp padding trick** is kept in `.summary__help`. The `.seal-hold` placeholder plus min-height (with `align-content: start`) stays. The Leaflet zoom buttons are 44px. Third-party map credits are exempt from the 44px rule, like Google's "Terms".
+7. **"Secure checkout" in the header** shows from 761px only. Below that it would wrap beside the lamp and cart, and overflow at 320.
+
+Carried to Stage 5, from the reviewer's notes:
+
+- A busy button's width changes ("Use my current location" goes from 205px to 158px). The spec's L7 says it keeps its width.
+- The out-of-range fee cell prints "—" (`Checkout.tsx:387`); decide at the final gate.
+- At 390 the floating cart covers the first ticket price when the cart is not empty; after a real order it is hidden.

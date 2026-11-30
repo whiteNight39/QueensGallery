@@ -64,12 +64,12 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 /* Shows through until the map's own tiles paint: covers the wait for Google's script as well as for our chunk. */
 .map::before { content: "Loading the map"; position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 .map-load { display: grid; place-content: center; justify-items: center; gap: 0.7rem; background: var(--surface-2); color: var(--muted); font-weight: 600; }
-/* The OpenStreetMap fallback's own controls: 44px targets. The credit links keep their small look; their hit area grows upward, over the map. */
+/* The OpenStreetMap fallback's own controls: 44px targets. The map credits are exempt from the 44px rule. */
 .map.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
-.map .leaflet-control-attribution a { display: inline-block; padding-top: 30px; margin-top: -30px; }
 .map-help { margin: 0; font-weight: 400; }
 .map-coords { margin: 0.4rem 0 1rem; font-variant-numeric: tabular-nums; }
 .map-picker { display: grid; gap: 0.5rem; }
+.place-search-hold { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); }
 @media (max-width: 640px) { .map, .map-load { height: 280px; } }
 
 /* pins: the same in both modes */
@@ -96,7 +96,7 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 .chip-ok, .chip-bad { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.9rem; padding: 0.45rem 0.9rem; border-radius: 999px; }
 .chip-ok { background: var(--ok-bg); color: var(--ok); }
 .chip-bad { background: var(--err-bg); color: var(--err); }
-.out-of-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.6rem; font-weight: 400; }
+.out-of-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 0.75rem; margin-top: 0.6rem; font-weight: 400; }
 
 /* pickup */
 .pickup-note { background: var(--ok-bg); color: var(--ok); border-radius: 14px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
@@ -142,7 +142,7 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 /* The loading page reserves the room the real one fills (an empty seal, taller text blocks), so nothing jumps when it arrives. */
 .thanks { --sk-h1: 4.6rem; --sk-lead: 5.6rem; }
 .seal-hold { width: clamp(8.5rem, 20vw, 12.5rem); aspect-ratio: 1; }
-.ticket--skel { min-height: 467px; }
+.ticket--skel { min-height: 467px; align-content: start; }
 .receipt { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; margin-top: clamp(-5rem, -7vw, -4rem); padding-bottom: clamp(4rem, 8vw, 6rem); position: relative; }
 .ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(1.2rem, 3vw, 2rem); display: grid; gap: 1.2rem; box-shadow: var(--shadow); }
 .ticket__ref { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: 1rem; border-bottom: 1.5px dashed var(--line-strong); }
@@ -150,7 +150,6 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
 .ticket__sum { display: grid; gap: 0.75rem; }
 .ticket__lines li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; padding: 0.4rem 0; font-size: 0.95rem; }
 .ticket__lines li .frame { width: 48px; }
-.ticket .btnrow .btn { flex: 1 1 auto; }
 .side { display: grid; gap: 1.2rem; }
 .side .note { width: 100%; --tilt: 1.5deg; }
 .side .panel { margin: 0; }
