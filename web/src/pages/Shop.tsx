@@ -6,6 +6,8 @@ import { usePhoto } from "../components/Frame";
 import { HamperCard } from "../components/HamperCard";
 import { useSeen } from "../components/motion";
 import { calm } from "../fx";
+import { mapsLink } from "../geo";
+import { showPhone } from "../phone";
 import { YEAR_ROUND } from "../photos";
 import { copy, SHOW_YEAR_ROUND } from "../season";
 import { useStore } from "../store";
@@ -68,6 +70,54 @@ function YearTile({ tile, index }: { tile: (typeof YEAR_ROUND)[number]; index: n
       </div>
       <figcaption><b>{tile.title}</b><span>{tile.sub}</span></figcaption>
     </figure>
+  );
+}
+
+/** Find us: pickup, WhatsApp, phone and Instagram. A row with no value is not drawn. */
+function FindUs() {
+  const { delivery } = useStore();
+  const { whatsapp, phone, instagram } = delivery.contact;
+  const maxKm = delivery.bands.reduce((m, b) => Math.max(m, b.upToKm), 0);
+  return (
+    <section className="sec find pat" id="find">
+      <div className="wrap find__in">
+        <div>
+          <h2>Find us in Ile-Ife</h2>
+          <p>
+            {maxKm > 0 ? `Collect your order from our kitchen, or have it delivered within ${maxKm} km.` : "Collect your order from our kitchen."} We bake to order, so tell us your day at checkout.
+          </p>
+        </div>
+        <dl className="find__list">
+          {delivery.pickupAddress && (
+            <div>
+              <dt>Pickup</dt>
+              <dd>
+                {delivery.pickupAddress}
+                <a href={mapsLink(delivery.shop)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+              </dd>
+            </div>
+          )}
+          {whatsapp && (
+            <div>
+              <dt>WhatsApp</dt>
+              <dd className="num"><WhatsAppUs>{showPhone(whatsapp)}</WhatsAppUs></dd>
+            </div>
+          )}
+          {phone && (
+            <div>
+              <dt>Call</dt>
+              <dd className="num"><a href={`tel:${phone}`}>{showPhone(phone)}</a></dd>
+            </div>
+          )}
+          {instagram && (
+            <div>
+              <dt>Instagram</dt>
+              <dd><a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer">@{instagram}</a></dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
   );
 }
 
@@ -140,6 +190,8 @@ export function Shop() {
           </div>
         </section>
       )}
+
+      <FindUs />
 
       {visible.length === 0 && (
         <section className="wrap shelf"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
