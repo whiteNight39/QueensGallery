@@ -27,7 +27,7 @@ export function GoogleMap({ center, pin, pinLabel, onPin, fixed, radiusKm }: Map
     if (!map || !circleAt || !radiusKm) return;
     const circle = new google.maps.Circle({
       map, center: circleAt, radius: radiusKm * 1000, clickable: false,
-      strokeColor: "#7a1f2b", strokeOpacity: 0.7, strokeWeight: 1.5, fillColor: "#7a1f2b", fillOpacity: 0.05,
+      strokeColor: "#532029", strokeOpacity: 0.7, strokeWeight: 1.5, fillColor: "#532029", fillOpacity: 0.05,
     });
     return () => circle.setMap(null);
   }, [map, circleAt?.lat, circleAt?.lng, radiusKm]);

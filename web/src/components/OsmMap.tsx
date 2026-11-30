@@ -71,7 +71,7 @@ export function OsmMap({ center, pin, pinLabel, onPin, fixed, radiusKm }: MapPic
     circle.current = null;
     if (!c || !radiusKm) return;
     circle.current = L.circle([c.lat, c.lng], {
-      radius: radiusKm * 1000, color: "#7a1f2b", weight: 1.5, fillColor: "#7a1f2b", fillOpacity: 0.05, dashArray: "6 6", interactive: false,
+      radius: radiusKm * 1000, color: "#532029", weight: 1.5, fillColor: "#532029", fillOpacity: 0.05, dashArray: "6 6", interactive: false,
     }).addTo(m);
   }, [fixed?.lat, fixed?.lng, fixed ? 0 : pin?.lat, fixed ? 0 : pin?.lng, radiusKm]);
 

@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { feeRange, naira } from "../format";
 import { useCartDetails, useStore } from "../store";
-import { ProductArt } from "./Art";
+import { Logomark } from "./Brand";
+import { Frame } from "./Frame";
 
 export function QtyStepper({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
   return (
@@ -32,38 +33,48 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [cartOpen, setCartOpen]);
 
+  // The lines rise in for 700ms each time the drawer opens, but not when a quantity changes.
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    if (!cartOpen) return;
+    setFresh(true);
+    const t = setTimeout(() => setFresh(false), 700);
+    return () => { clearTimeout(t); setFresh(false); };
+  }, [cartOpen]);
+
   return (
     <>
-      <div className={"scrim" + (cartOpen ? " is-open" : "")} onClick={() => setCartOpen(false)} />
-      <aside className={"drawer" + (cartOpen ? " is-open" : "")} aria-hidden={!cartOpen} aria-label="Cart">
-        <div className="drawer__head">
-          <h2>Your cart</h2>
-          <button className="icon-btn" onClick={() => setCartOpen(false)} aria-label="Close cart">&times;</button>
+      <div className={"scrim" + (cartOpen ? " is-on" : "")} onClick={() => setCartOpen(false)} />
+      <aside className={"drawer" + (cartOpen ? " is-on" : "") + (fresh ? " is-fresh" : "")} aria-hidden={!cartOpen} aria-label="Cart">
+        <div className="drawer__head pat">
+          <h3>Your cart</h3>
+          <button className="x" onClick={() => setCartOpen(false)} aria-label="Close cart">&times;</button>
         </div>
         {lines.length === 0 ? (
           <div className="drawer__empty">
+            <Logomark />
             <p>Your cart is empty.</p>
             <button className="btn btn--ghost" onClick={() => setCartOpen(false)}>Keep browsing</button>
           </div>
         ) : (
           <>
             <ul className="drawer__lines">
-              {lines.map((l) => (
-                <li key={l.productId + l.optionId} className="line">
-                  <ProductArt product={l.product} className="line__art" />
-                  <div className="line__body">
+              {lines.map((l, i) => (
+                <li key={l.productId + l.optionId} className="line" style={{ "--i": i } as CSSProperties}>
+                  <Frame product={l.product} option={l.option} shape="thumb" alt="" />
+                  <div>
                     <p className="line__name">{l.product.name}</p>
                     {l.product.options.length > 1 && <p className="muted small">{l.option.label}</p>}
                     <div className="line__row">
                       <QtyStepper value={l.qty} label={`Quantity of ${l.product.name}`} onChange={(n) => setQty(l.productId, l.optionId, n)} />
-                      <strong>{naira(l.lineTotal)}</strong>
+                      <b className="num">{naira(l.lineTotal)}</b>
                     </div>
                   </div>
                 </li>
               ))}
             </ul>
             <div className="drawer__foot">
-              <div className="sum-row"><span>Subtotal</span><strong>{naira(subtotal)}</strong></div>
+              <div className="row"><span>Subtotal</span><b className="num">{naira(subtotal)}</b></div>
               <p className="muted small">Delivery in Ife: {feeRange(delivery.bands.map((b) => b.fee))} by distance, added at checkout. Pickup is free.</p>
               <button
                 className="btn btn--primary btn--block"

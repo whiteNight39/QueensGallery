@@ -1,132 +1,237 @@
-import { useEffect, useState, type MouseEvent } from "react";
-import { flyToCart } from "../components/cartFx";
-import { ProductArt } from "../components/Art";
-import type { Product } from "../data";
+import { Logomark, WhatsAppIcon } from "../components/Brand";
+import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
-import { feeRange, longDate, naira, ordersClosed } from "../format";
+import { CakeRoom, Entrance } from "../components/Entrance";
+import { usePhoto } from "../components/Frame";
+import { HamperCard, HamperSkeleton } from "../components/HamperCard";
+import { useSeen } from "../components/motion";
+import { calm } from "../fx";
+import { mapsLink } from "../geo";
+import { showPhone } from "../phone";
+import { YEAR_ROUND } from "../photos";
+import { copy, SHOW_YEAR_ROUND } from "../season";
+import { useReady } from "../loading";
 import { useStore } from "../store";
 
-const PEEK = 5;
-
-function ProductCard({ product, wide }: { product: Product; wide?: boolean }) {
-  const { addToCart } = useStore();
-  const [optionId, setOptionId] = useState(product.options[0].id);
-  const option = product.options.find((o) => o.id === optionId) ?? product.options[0];
-  const [added, setAdded] = useState(0);
-
-  useEffect(() => {
-    if (!added) return;
-    const t = setTimeout(() => setAdded(0), 1400);
-    return () => clearTimeout(t);
-  }, [added]);
-
-  const add = (e: MouseEvent<HTMLButtonElement>) => {
-    addToCart(product.id, option.id);
-    flyToCart(e.currentTarget);
-    setAdded((n) => n + 1);
-  };
-
+/** A section's eyebrow, heading and line. Calls useSeen itself so its element exists when the effect runs. */
+function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) {
+  const ref = useSeen<HTMLDivElement>();
   return (
-    <article className={"card" + (wide ? " card--wide" : "")}>
-      <ProductArt product={product} className="card__art" />
-      <div className="card__body">
-        <h3 className="card__title">{product.name}</h3>
-        <p className="card__blurb">{product.blurb}</p>
+    <div ref={ref} className="sec__head rise">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+      <p>{sub}</p>
+    </div>
+  );
+}
 
-        {product.options.length > 1 && (
-          <div className="chips" role="radiogroup" aria-label="Size">
-            {product.options.map((o) => (
-              <button
-                key={o.id}
-                role="radio"
-                aria-checked={o.id === optionId}
-                className={"chip" + (o.id === optionId ? " is-on" : "")}
-                onClick={() => setOptionId(o.id)}
-              >
-                <span>{o.label}</span>
-                <span className="chip__price">{naira(o.price)}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {product.contents && (
-          <>
-            {/* Buyers compare hampers by what's in them, so show the first few without a tap. */}
-            <ul className="peek" aria-label="Some of what's inside">
-              {product.contents.slice(0, PEEK).map((c) => <li key={c}>{c}</li>)}
-            </ul>
-            <details className="contents">
-              <summary>{product.contents.length > PEEK ? `See all ${product.contents.length} items` : "What's inside"}</summary>
-              <ul>{product.contents.map((c) => <li key={c}>{c}</li>)}</ul>
-            </details>
-          </>
-        )}
-
-        <div className="card__buy">
-          <span className="price">{naira(option.price)}</span>
-          <button className={"btn btn--primary add-btn" + (added ? " is-added" : "")} onClick={add}>
-            {added ? "Added ✓" : "Add to cart"}
+/**
+ * The gift section. Its two refs live here so each element exists when useSeen runs.
+ * The card is watched, not its message, as in the mock: Chrome counts the message's own clip-path,
+ * so a hidden message never counts as in view and would never be written.
+ */
+function GiftSection({ target }: { target: string }) {
+  const copyRef = useSeen<HTMLDivElement>();
+  const artRef = useSeen<HTMLDivElement>();
+  return (
+    <section className="sec giftroom pat">
+      <div className="wrap gift">
+        <div ref={copyRef} className="gift__copy rise">
+          <p className="eyebrow">Gifts</p>
+          <h2 style={{ marginTop: "0.6rem" }}>Sending it to someone? We write the card.</h2>
+          <p>Tell us who it is for and what to say. We deliver it to their door. If it is a surprise, we call you to arrange it, not them.</p>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" })}
+          >
+            Choose a gift
           </button>
         </div>
+        <div ref={artRef} className="gift__art">
+          <CardNote
+            msgClassName="write"
+            style={{ "--tilt": "-5deg" } as React.CSSProperties}
+            message="Merry Christmas, Mummy. With love from all of us in Lagos."
+            foot="Your message, on a card in the box"
+          />
+        </div>
       </div>
-    </article>
+    </section>
+  );
+}
+
+function YearTile({ tile, index }: { tile: (typeof YEAR_ROUND)[number]; index: number }) {
+  const ref = useSeen<HTMLElement>();
+  const { status, ref: imgRef, onLoad, onError } = usePhoto(tile.photo);
+  const cls = ["tondo", "ph", status === "in" ? "is-in" : status === "off" ? "is-off" : ""].filter(Boolean).join(" ");
+  return (
+    <figure ref={ref} className="rise" style={{ "--i": index } as React.CSSProperties}>
+      <div className={cls}>
+        {status === "off" && (
+          <div className="frame__blank pat">
+            <Logomark />
+          </div>
+        )}
+        {status !== "off" && (
+          <img ref={imgRef} src={tile.photo} alt={tile.alt} loading="lazy" decoding="async" width="360" height="360" onLoad={onLoad} onError={onError} />
+        )}
+      </div>
+      <figcaption><b>{tile.title}</b><span>{tile.sub}</span></figcaption>
+    </figure>
+  );
+}
+
+/** Find us: pickup, WhatsApp, phone and Instagram. A row with no value is not drawn. */
+function FindUs() {
+  const { delivery } = useStore();
+  const { whatsapp, phone, instagram } = delivery.contact;
+  const maxKm = delivery.bands.reduce((m, b) => Math.max(m, b.upToKm), 0);
+  return (
+    <section className="sec find pat" id="find">
+      <div className="wrap find__in">
+        <div>
+          <h2>Find us in Ile-Ife</h2>
+          <p>
+            {maxKm > 0 ? `Collect your order from our kitchen, or have it delivered within ${maxKm} km.` : "Collect your order from our kitchen."} We bake to order, so tell us your day at checkout.
+          </p>
+        </div>
+        <dl className="find__list">
+          {delivery.pickupAddress && (
+            <div>
+              <dt>Pickup</dt>
+              <dd>
+                {delivery.pickupAddress}
+                <a href={mapsLink(delivery.shop)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+              </dd>
+            </div>
+          )}
+          {whatsapp && (
+            <div>
+              <dt>WhatsApp</dt>
+              <dd className="num"><WhatsAppUs>{showPhone(whatsapp)}</WhatsAppUs></dd>
+            </div>
+          )}
+          {phone && (
+            <div>
+              <dt>Call</dt>
+              <dd className="num"><a href={`tel:${phone}`}>{showPhone(phone)}</a></dd>
+            </div>
+          )}
+          {instagram && (
+            <div>
+              <dt>Instagram</dt>
+              <dd><a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer">@{instagram}</a></dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/** How ordering works. Fixed text, so it shows while the catalogue loads too. */
+function Steps() {
+  return (
+    <section className="steps" aria-label="How ordering works">
+      <ol className="wrap">
+        <li><span className="steps__n">1</span><p><b>Choose</b>a cake or hamper</p></li>
+        <li><span className="steps__n">2</span><p><b>Pay securely</b>by card, transfer or OPay</p></li>
+        <li><span className="steps__n">3</span><p><b>We bake and deliver</b>on the day you pick</p></li>
+      </ol>
+    </section>
+  );
+}
+
+/** The shop while the catalogue loads: real text where it is fixed, grey shapes where data goes, nothing below the hampers. */
+function ShopSkeleton() {
+  return (
+    <main aria-busy="true">
+      <Entrance loading />
+      <Steps />
+      <section className="room room--2 sec" id="Hampers">
+        <div className="room__wall" aria-hidden="true" />
+        <div className="room__vig" aria-hidden="true" />
+        <div className="wrap">
+          <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
+          <div className="hampers"><HamperSkeleton /><HamperSkeleton /></div>
+        </div>
+      </section>
+    </main>
   );
 }
 
 export function Shop() {
-  const { products, delivery } = useStore();
+  const ready = useReady();
+  const { products } = useStore();
   const visible = products.filter((p) => p.visible);
-  const groups = (["Cakes", "Hampers"] as const)
-    .map((cat) => ({ cat, items: visible.filter((p) => p.category === cat) }))
-    .filter((g) => g.items.length);
+  const cakes = visible.filter((p) => p.category === "Cakes");
+  const featured = cakes[0];
+  const moreCakes = cakes.slice(1);
+  const hampers = visible.filter((p) => p.category !== "Cakes");
+
+  if (!ready) return <ShopSkeleton />;
 
   return (
     <main>
-      <section className="hero">
-        <div className="wrap hero__inner">
-          <p className="eyebrow">Christmas 2026</p>
-          <h1>Christmas with Queensgallery</h1>
-          <p className="hero__lead">
-            Rich fruity Christmas cakes and generous hampers, baked to order and delivered to your door or theirs, anywhere in Ile-Ife.
-          </p>
-          <div className="hero__cta">
-            <a className="btn btn--light" href="#Cakes" onClick={(e) => { e.preventDefault(); document.getElementById("Cakes")?.scrollIntoView({ behavior: "smooth" }); }}>Shop cakes</a>
-            <a className="btn btn--outline-light" href="#Hampers" onClick={(e) => { e.preventDefault(); document.getElementById("Hampers")?.scrollIntoView({ behavior: "smooth" }); }}>Shop hampers</a>
-          </div>
-          <div className="hero__notes">
-            {delivery.deadline && (
-              <p className="hero__note">
-                {ordersClosed(delivery.deadline)
-                  ? `Orders closed on ${longDate(delivery.deadline)}`
-                  : `Order by ${longDate(delivery.deadline)} for Christmas`}
-              </p>
-            )}
-            <p className="hero__note">Ife delivery {feeRange(delivery.bands.map((b) => b.fee))} &middot; free pickup</p>
-          </div>
-        </div>
-      </section>
+      <Entrance featured={featured} />
 
-      <section className="steps wrap">
-        <div><span className="steps__n">1</span><p><strong>Choose</strong><span className="steps__more"> a cake or hamper</span></p></div>
-        <div><span className="steps__n">2</span><p><strong>Pay securely</strong><span className="steps__more"> by card, transfer or OPay</span></p></div>
-        <div><span className="steps__n">3</span><p><strong>We deliver</strong><span className="steps__more"> on the day you pick, with your card message</span></p></div>
-      </section>
+      <Steps />
 
-      {groups.map((g) => (
-        <section key={g.cat} id={g.cat} className="wrap shelf">
-          <h2 className="shelf__title">{g.cat}</h2>
-          {g.cat === "Hampers" && (
-            <p className="bulk-note">
-              Ordering 5 or more for your office, church or department? <WhatsAppUs text="Hello, I'd like to order hampers in bulk.">WhatsApp us</WhatsAppUs> for bulk orders.
-            </p>
-          )}
-          <div className="grid">{g.items.map((p) => <ProductCard key={p.id} product={p} wide={g.items.length === 1} />)}</div>
+      {moreCakes.length > 0 && (
+        <section className="room room--2 sec">
+          <div className="room__wall" aria-hidden="true" />
+          <div className="room__vig" aria-hidden="true" />
+          {moreCakes.map((p) => <CakeRoom key={p.id} product={p} plain />)}
         </section>
-      ))}
+      )}
 
-      {groups.length === 0 && (
-        <section className="wrap shelf"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
+      {hampers.length > 0 && (
+        <section className="room room--2 sec" id="Hampers">
+          <div className="room__wall" aria-hidden="true" />
+          <div className="room__vig" aria-hidden="true" />
+          <div className="wrap">
+            <SectionHead eyebrow={copy.hampers.eyebrow} title={copy.hampers.title} sub={copy.hampers.sub} />
+            <div className="hampers">{hampers.map((p) => <HamperCard key={p.id} product={p} />)}</div>
+          </div>
+        </section>
+      )}
+
+      {hampers.length > 0 && (
+        <section className="bulk pat">
+          <div className="wrap bulk__in">
+            <h3>Ordering five or more for your office, church or department?</h3>
+            <WhatsAppUs text="Hello, I'd like to order hampers in bulk." className="btn btn--maroon">
+              <WhatsAppIcon />WhatsApp us for bulk orders
+            </WhatsAppUs>
+          </div>
+        </section>
+      )}
+
+      {visible.length > 0 && <GiftSection target={hampers.length > 0 ? "Hampers" : "Cakes"} />}
+
+      {SHOW_YEAR_ROUND && (
+        <section className="sec">
+          <div className="wrap">
+            <SectionHead
+              eyebrow="The permanent collection"
+              title="In the kitchen all year"
+              sub="Breakfasts, small chops, cakes and desserts. These are not in the online shop yet, so order them on WhatsApp."
+            />
+            <div className="year">{YEAR_ROUND.map((t, i) => <YearTile key={t.title} tile={t} index={i} />)}</div>
+            <div className="year__cta">
+              <WhatsAppUs text="Hello, I'd like to ask about your menu." className="btn btn--ghost">
+                <WhatsAppIcon />Ask on WhatsApp
+              </WhatsAppUs>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <FindUs />
+
+      {visible.length === 0 && (
+        <section className="sec wrap"><p className="muted">Nothing on the shelf right now. Check back soon.</p></section>
       )}
     </main>
   );

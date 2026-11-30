@@ -2,6 +2,18 @@
 
 What changed on the Queensgallery demo, newest first. Live at https://whitenight39.github.io/QueensGallery/
 
+## 30 Nov 2026: the Night gallery look
+
+The whole site has a new look, built from the proposal Elpis wrote (`docs/ui-proposal/`). What the site does is the same, plus an offline notice, a pay bar on phones and the gift, bulk-order and "Find us" sections.
+
+- **Night and day.** The first visit follows the phone's setting. A lamp button in the header switches, and the site remembers the choice.
+- **Full and lite effects.** Slow phones, data saver and reduced motion get the lite level automatically: nothing moves by itself, and nothing is missing.
+- **The shop is a room.** The cake sits on a plinth under a lamp and travels down the page with you. It never covers any words.
+- **Checkout, confirmation and admin** wear the same look, in both modes.
+- **Loading skeletons** show on every page while content arrives, and photos that fail show the brand placeholder.
+- **Accessibility and speed:** every tap target is at least 44px, text contrast passes in both modes, and the shop meets its speed budget on a slow phone.
+- **The old stylesheet is gone.**
+
 ## 29 Nov 2026: fixes and improvements from the site review
 
 Four review agents compared the site with Nigerian and international bakery and gift shops, and checked usability and accessibility. This release covers every item that didn't need the owner's input.

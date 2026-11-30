@@ -22,9 +22,9 @@ CREATE TABLE IF NOT EXISTS public.qg_setting (
 );
 
 -- The shop on the Ibadan-Ife road (7.496556, 4.518722, plus code FGW9+JC Ife).
--- Notice days and the order deadline are placeholders the owner sets. WhatsApp and Instagram are from her Christmas flier.
-INSERT INTO public.qg_setting (settingshoplatitude, settingshoplongitude, settingpickupaddress, settingnoticedays, settingorderdeadline, settingwhatsapp, settinginstagram)
+-- Notice days and the order deadline are placeholders the owner sets. WhatsApp and Instagram are from her Christmas flier; calls go to the WhatsApp number.
+INSERT INTO public.qg_setting (settingshoplatitude, settingshoplongitude, settingpickupaddress, settingnoticedays, settingorderdeadline, settingwhatsapp, settingphone, settinginstagram)
 SELECT 7.496556, 4.518722,
        'Beside Ajibabs Autos & Gadgets, opposite My Car Wash, Ibadan-Ife Road (after the OAU campus gate, before the new Diganga Hostel), Ile-Ife',
-       1, DATE '2026-12-20', '+2348151645058', 'queensgallery_cake'
+       1, DATE '2026-12-20', '+2348151645058', '+2348151645058', 'queensgallery_cake'
 WHERE NOT EXISTS (SELECT 1 FROM public.qg_setting);

@@ -202,3 +202,14 @@ Every visible product **not** in Cakes renders as a `HamperCard`. Section: `<sec
 - [ ] Commit: `Shop loading state; shop assembled`
 
 **Stop. Gate 2 (`review-gates.md`).**
+
+## Decisions at the gate
+
+Gate 2 (30 Nov 2026), after the reviewer's findings:
+
+1. **`npm run perf` takes its byte sums from a first-view load with no click.** The spec measures the "first view (before scrolling)". On slow connections lazy loading starts images about 2500px below the screen, and the click on "Add to cart" scrolls the page about 900px, which pulled in `hamper-friends-720` and counted it against the budget. `perf.mjs` now loads the page once, waits for network idle without touching it, and sums images, total and the other byte lines from that run. A second load, with the click, is kept for the timing lines only (headline visible, add to cart responds, layout shift).
+2. **`hamper-family-720.webp` re-encoded** from 94 KB to 53 KB at the same 720px width (a 0.4px blur and quality 45), checked side by side: still clean at 2x on a phone. Credits unchanged.
+3. **Gate 2 passed** on d33e5ef (re-check). Carried forward, non-blocking:
+   - **Stage 3:** the confirmation page's header (`head--over`) overlaps the old tick badge at 390 in day mode; the new confirmation room needs `padding-top: var(--head-h)`.
+   - **Final gate (320 px):** the bulk band's "WhatsApp us for bulk orders" button makes the page 7px wide (the mock does the same, by 10px): let `.bulk .btn` wrap or cap it at `max-width: 100%`. The hero script line (`white-space: nowrap`, fix 6) ends about 5px from the edge at 320: look at it again.
+   - **Optional:** the fly image uses `photo.src` (400w), an extra download on 2x phones; `currentSrc` of the rendered `<img>` would avoid it. The 390 hamper skeleton row is 545px against 687px real (below the fold).

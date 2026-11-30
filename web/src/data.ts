@@ -127,8 +127,8 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
   ],
   noticeDays: 1,
   deadline: "2026-12-20",
-  // From her Christmas flier (29 Nov 2026). She also has @queensgallery_dine (food) and a TikTok.
-  contact: { whatsapp: "+2348151645058", instagram: "queensgallery_cake" },
+  // From her Christmas flier (29 Nov 2026); she takes calls on the WhatsApp number (confirmed 30 Nov 2026). She also has @queensgallery_dine (food) and a TikTok.
+  contact: { whatsapp: "+2348151645058", phone: "+2348151645058", instagram: "queensgallery_cake" },
 };
 
 // Delivery orders: Paid → Out for delivery → Delivered. Pickup orders: Paid → Ready for pickup → Collected.

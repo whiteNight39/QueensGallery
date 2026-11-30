@@ -1,43 +1,50 @@
-// "Added to cart" motion: a dot arcs from the button to the floating cart, then both cart buttons bounce.
+// "Added to cart" motion: a round photo arcs from the button to the floating cart, then the cart and its counts bump.
+import { calm } from "../fx";
 
-const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function bump() {
+  // One frame later, so it lands after React commits the fab's is-on class and the new count badges.
+  requestAnimationFrame(bumpNow);
+}
 
-function bumpCarts() {
-  document.querySelectorAll<HTMLElement>(".cart-fab, .cart-btn").forEach((el) => {
-    el.classList.remove("is-bumped");
+function bumpNow() {
+  document.querySelectorAll<HTMLElement>(".fab, .cart-btn .count").forEach((el) => {
+    el.classList.remove("is-bump");
     void el.offsetWidth; // restart the animation on repeated adds
-    el.classList.add("is-bumped");
+    el.classList.add("is-bump");
   });
 }
 
-export function flyToCart(from: HTMLElement) {
-  // The floating cart is always in view; its box is centred on its spot even while it is still scaling in.
-  const target = document.querySelector<HTMLElement>(".cart-fab");
-  if (!target || reducedMotion() || !from.animate) return bumpCarts();
+export function flyToCart(from: HTMLElement, photo?: string) {
+  const fab = document.querySelector<HTMLElement>(".fab");
+  if (!fab || calm() || !from.animate) return bump();
 
+  // The floating cart is centred on its spot even while it is still scaling in.
   const a = from.getBoundingClientRect();
-  const b = target.getBoundingClientRect();
-  const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-  const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const t = fab.getBoundingClientRect();
+  const img = document.createElement(photo ? "img" : "div");
+  img.className = photo ? "fly" : "fly fly--disc";
+  if (img instanceof HTMLImageElement && photo) {
+    img.src = photo;
+    img.alt = "";
+  }
+  document.body.appendChild(img);
 
-  // Two layers: x moves steadily, y rises then falls, so the dot travels in an arc.
-  const x = document.createElement("div");
-  x.className = "fly-x";
-  x.style.left = `${a.left + a.width / 2}px`;
-  x.style.top = `${a.top + a.height / 2}px`;
-  const y = document.createElement("div");
-  y.className = "fly-dot";
-  x.appendChild(y);
-  document.body.appendChild(x);
-
-  const duration = 700;
-  x.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dx}px)` }], { duration, easing: "linear", fill: "forwards" });
-  const fall = y.animate(
-    [{ transform: "translateY(0) scale(1)" }, { transform: `translateY(${dy}px) scale(0.5)` }],
-    { duration, easing: "cubic-bezier(0.5, -0.6, 0.8, 1)", fill: "forwards" },
+  const x0 = a.left + a.width / 2 - 27;
+  const y0 = a.top + a.height / 2 - 27;
+  const x1 = t.left + t.width / 2 - 27;
+  const y1 = t.top + t.height / 2 - 27;
+  const lift = Math.min(y0, y1) - 110;
+  const run = img.animate(
+    [
+      { transform: `translate(${x0}px, ${y0}px) scale(.4)`, opacity: 0 },
+      { transform: `translate(${x0 + (x1 - x0) * 0.25}px, ${lift + (y0 - lift) * 0.35}px) scale(1)`, opacity: 1, offset: 0.25 },
+      { transform: `translate(${x0 + (x1 - x0) * 0.7}px, ${lift}px) scale(.85)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${x1}px, ${y1}px) scale(.3)`, opacity: 0.6 },
+    ],
+    { duration: 780, easing: "cubic-bezier(.4,0,.2,1)" },
   );
-  fall.onfinish = () => {
-    x.remove();
-    bumpCarts();
+  run.onfinish = () => {
+    img.remove();
+    bump();
   };
 }

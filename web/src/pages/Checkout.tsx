@@ -1,8 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { LockIcon, Tick } from "../components/Brand";
+import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
-import { MAP_HAS_SEARCH, MapPicker } from "../components/MapPicker";
+import { Frame } from "../components/Frame";
+import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
+import { PayBar } from "../components/PayBar";
+import { Price } from "../components/Price";
+import { Skel } from "../components/Skel";
 import type { LatLng } from "../data";
+import { useReady } from "../loading";
+import { copy } from "../season";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
 import { anyPhone, ngPhone } from "../phone";
@@ -87,7 +95,10 @@ export function Checkout() {
   if (lines.length === 0) {
     return (
       <main className="wrap page">
-        <h1>Checkout</h1>
+        <div className="page__head">
+          <Link to="/" className="link small">Continue shopping</Link>
+          <h1>Checkout</h1>
+        </div>
         <p className="muted">Your cart is empty.</p>
         <Link className="btn btn--primary" to="/">Back to the shop</Link>
       </main>
@@ -187,20 +198,24 @@ export function Checkout() {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <main className="wrap page">
-      <Link to="/" className="back">&larr; Continue shopping</Link>
-      <h1>Checkout</h1>
+    <>
+    <main className="wrap page page--pay">
+      <div className="page__head">
+        <Link to="/" className="link small">Continue shopping</Link>
+        <h1>Checkout</h1>
+      </div>
 
-      <form className="checkout" onSubmit={submit} noValidate>
-        <div className="checkout__form">
+      <form className="checkout" id="checkout-form" onSubmit={submit} noValidate>
+        <div>
           <fieldset className="panel">
-            <legend>Your details</legend>
+            <legend><span>1</span>Your details</legend>
             <div className="field"><label htmlFor="f-name">Full name</label><input {...a11y("name")} value={f.name} onChange={set("name")} autoComplete="name" />{err("name")}</div>
-            <div className="field-row">
+            <div className="grid2">
               <div className="field">
                 <label htmlFor="f-phone">Phone</label>
                 <input {...a11y("phone")} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" placeholder="0803 123 4567" />
                 {err("phone")}
+                <small className="muted">We'll call or WhatsApp this number about your order.</small>
               </div>
               <div className="field">
                 <label htmlFor="f-email">Email</label>
@@ -208,18 +223,17 @@ export function Checkout() {
                 {errors.email ? err("email") : <small className="muted">For your Paystack receipt.</small>}
               </div>
             </div>
-            <p className="muted small">We'll call or WhatsApp this number about your order.</p>
           </fieldset>
 
           <fieldset className="panel">
-            <legend>Is this a gift?</legend>
-            <div className="toggle">
-              <button type="button" aria-pressed={!f.isGift} className={!f.isGift ? "is-on" : ""} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
-              <button type="button" aria-pressed={f.isGift} className={f.isGift ? "is-on" : ""} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
+            <legend><span>2</span>Is this a gift?</legend>
+            <div className="seg" data-on={f.isGift ? "1" : "0"}>
+              <button type="button" aria-pressed={!f.isGift} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
+              <button type="button" aria-pressed={f.isGift} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
             </div>
             {f.isGift && (
-              <>
-                <div className="field-row">
+              <div className="open" key="gift"><div>
+                <div className="grid2">
                   <div className="field"><label htmlFor="f-recipientName">Recipient's name</label><input {...a11y("recipientName")} value={f.recipientName} onChange={set("recipientName")} />{err("recipientName")}</div>
                   <div className="field">
                     <label htmlFor="f-recipientPhone">Recipient's phone</label>
@@ -231,22 +245,26 @@ export function Checkout() {
                   <input type="checkbox" checked={f.surprise} onChange={(e) => update({ surprise: e.target.checked })} />
                   <span>It's a surprise: call me to arrange it, not them</span>
                 </label>
-              </>
+              </div></div>
             )}
-            <label className="field">
-              <span>Message for the card <em className="muted">(optional)</em></span>
-              <textarea rows={3} maxLength={CARD_LIMIT} value={f.cardMessage} onChange={set("cardMessage")} placeholder="Merry Christmas! With love from…" />
-              <span className="field__hint">{f.cardMessage.length}/{CARD_LIMIT}</span>
-            </label>
+            <div className="cardwrite">
+              <div className="field">
+                <label htmlFor="f-cardMessage">Message for the card <em>(optional)</em></label>
+                <textarea id="f-cardMessage" rows={4} maxLength={CARD_LIMIT} value={f.cardMessage} onChange={set("cardMessage")} placeholder={copy.cardPlaceholder} />
+                <small>{CARD_LIMIT - f.cardMessage.length === 1 ? "1 character left" : `${CARD_LIMIT - f.cardMessage.length} characters left`}</small>
+              </div>
+              <CardNote aria-hidden={true} message={f.cardMessage.trim() || "Your message appears here."} foot="How your card will read" />
+            </div>
           </fieldset>
 
           <fieldset className="panel">
-            <legend>Delivery</legend>
-            <div className="toggle">
-              <button type="button" aria-pressed={isDelivery} className={isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
-              <button type="button" aria-pressed={!isDelivery} className={!isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
+            <legend><span>3</span>Delivery</legend>
+            <div className="seg" data-on={isDelivery ? "0" : "1"}>
+              <button type="button" aria-pressed={isDelivery} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
+              <button type="button" aria-pressed={!isDelivery} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
             </div>
 
+            <div className="open" key={f.fulfilment}><div>
             {isDelivery ? (
               <>
                 <div className="field" id="f-pin" tabIndex={-1} aria-describedby={errors.pin ? "f-pin-err" : undefined}>
@@ -260,17 +278,18 @@ export function Checkout() {
                     pinLabel={f.isGift ? "Here" : "You"}
                     onPin={placePin}
                   />
-                  <div className="map-bar">
+                  <div className="mapbar">
                     {/* A gift buyer is rarely standing at the recipient's door (or in Ife at all). */}
                     {!f.isGift && (
-                      <button type="button" className="btn btn--ghost btn--sm" onClick={useMyLocation} disabled={locating}>
-                        {locating ? "Finding you…" : "Use my current location"}
+                      <button type="button" className={"btn btn--ghost btn--sm" + (locating ? " is-busy" : "")} onClick={useMyLocation} disabled={locating}>
+                        <span className="btn__rest">Use my current location</span>
+                        {locating && <span className="btn__busy"><i className="spin" />Finding you…</span>}
                       </button>
                     )}
                     {km !== undefined && (
                       outOfRange
-                        ? <span className="map-status map-status--bad">{km} km away: outside our delivery area</span>
-                        : <span className="map-status">{km} km from our shop &middot; <strong>{naira(fee!)}</strong></span>
+                        ? <span className="chip-bad">{km} km away: outside our delivery area</span>
+                        : <span className="chip-ok"><Tick />{km} km from our shop, <strong>{naira(fee!)}</strong></span>
                     )}
                   </div>
                   {outOfRange && (
@@ -289,36 +308,37 @@ export function Checkout() {
               </>
             ) : (
               <div className="pickup-note">
-                <span className="eyebrow">Pickup from</span>
+                <b>Pickup from</b>
                 <p>{delivery.pickupAddress}</p>
               </div>
             )}
+            </div></div>
 
-            <div className="field date-field" id="f-date" tabIndex={-1}>
+            <div className="field" id="f-date" tabIndex={-1}>
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
-              <div className="day-chips" role="radiogroup" aria-label={isDelivery ? "Delivery date" : "Pickup date"}>
+              <div className="days" role="radiogroup" aria-label={isDelivery ? "Delivery date" : "Pickup date"}>
                 {quickDates.map((d) => (
                   <button
                     type="button"
                     key={d}
                     role="radio"
                     aria-checked={f.date === d && !showCalendar}
-                    className={"chip" + (f.date === d && !showCalendar ? " is-on" : "")}
+                    className="day"
                     onClick={() => update({ date: d, otherDate: false }, "date")}
                   >
-                    <span>{dayName(d)}</span>
-                    <span className="chip__price">{dayMonth(d)}</span>
+                    <b>{dayName(d)}</b>
+                    <span>{dayMonth(d)}</span>
                   </button>
                 ))}
                 <button
                   type="button"
                   role="radio"
                   aria-checked={showCalendar}
-                  className={"chip" + (showCalendar ? " is-on" : "")}
+                  className="day"
                   onClick={() => update({ otherDate: true, date: quickDates.includes(f.date) ? "" : f.date })}
                 >
-                  <span>Other date</span>
-                  <span className="chip__price">Calendar</span>
+                  <b>Other date</b>
+                  <span>Calendar</span>
                 </button>
               </div>
               {showCalendar && (
@@ -349,49 +369,84 @@ export function Checkout() {
           </fieldset>
         </div>
 
-        <aside className="checkout__summary panel">
-          <h2>Order summary</h2>
-          <ul className="summary-lines">
+        <aside className="summary" aria-label="Order summary">
+          <h3>Your order</h3>
+          <ul>
             {lines.map((l) => (
               <li key={l.productId + l.optionId}>
+                <Frame product={l.product} option={l.option} shape="thumb" alt="" />
                 <span>{l.qty} &times; {l.product.name}{l.product.options.length > 1 ? `, ${l.option.label}` : ""}</span>
-                <span>{naira(l.lineTotal)}</span>
+                <span className="num">{naira(l.lineTotal)}</span>
               </li>
             ))}
           </ul>
-          <div className="sum-row"><span>Subtotal</span><span>{naira(subtotal)}</span></div>
-          <div className="sum-row">
+          <div className="rule" />
+          <div className="row"><span>Subtotal</span><span className="num">{naira(subtotal)}</span></div>
+          <div className="row">
             <span>{isDelivery ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : "Pickup"}</span>
-            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "—" : naira(deliveryFee)}</span>
+            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "Outside our area" : <span className="num">{naira(deliveryFee)}</span>}</span>
           </div>
-          <div className="sum-row sum-row--total"><span>Total</span><span>{naira(total)}</span></div>
-          {formError && <p className="error small" role="alert">{formError}</p>}
-          {hasErrors && !formError && <p className="error small" role="alert">Please check the fields marked in red.</p>}
-          <button className="btn btn--primary btn--block" type="submit">Pay {naira(total)}</button>
-          <p className="pay-trust">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            Secured by Paystack
-          </p>
-          <ul className="pay-methods" aria-label="Ways to pay">
+          <div className="row row--total"><span>Total</span><span className="num">{naira(total)}</span></div>
+          {formError && <p className="field-error formnote is-on" role="alert">{formError}</p>}
+          {hasErrors && !formError && <p className="field-error formnote is-on" role="alert">Please check the fields marked in red.</p>}
+          <button className="btn btn--primary btn--block" type="submit" id="pay-main">Pay {naira(total)}</button>
+          <p className="trust"><LockIcon />Secured by Paystack</p>
+          <ul className="methods" aria-label="Ways to pay">
             <li>Card</li><li>Bank transfer</li><li>USSD</li><li>OPay</li>
           </ul>
-          <p className="muted small pay-help">Debited but no confirmation? Don't pay again. <WhatsAppUs text="Hello, I was debited but didn't get an order confirmation.">WhatsApp us</WhatsAppUs> and we'll sort it out.</p>
+          <p className="muted small summary__help">Debited but no confirmation? Don't pay again. <WhatsAppUs text="Hello, I was debited but didn't get an order confirmation.">WhatsApp us</WhatsAppUs> and we'll sort it out.</p>
         </aside>
       </form>
 
       {paying && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Payment">
           <div className="modal__box">
-            <p className="eyebrow">Demo payment</p>
-            <h2>{naira(total)}</h2>
+            <p className="small muted">Demo payment</p>
+            <h2><Price amount={total} /></h2>
             <p className="muted">On the live site this step opens Paystack's secure checkout, where your customer pays by card, transfer, USSD or OPay. Nothing is charged in this demo.</p>
             <div className="modal__actions">
               <button className="btn btn--ghost" disabled={processing} onClick={() => setPaying(false)}>Cancel</button>
-              <button className="btn btn--primary" disabled={processing} onClick={pay}>{processing ? "Confirming…" : "Simulate successful payment"}</button>
+              <button className={"btn btn--primary" + (processing ? " is-busy" : "")} disabled={processing} onClick={pay}><span className="btn__rest">Simulate successful payment</span>{processing && <span className="btn__busy"><i className="spin" />Confirming…</span>}</button>
             </div>
           </div>
         </div>
       )}
     </main>
+    <PayBar total={total} formId="checkout-form" watchId="pay-main" />
+    </>
   );
+}
+
+function CheckoutSkeleton() {
+  return (
+    <main className="wrap page page--pay" aria-busy="true">
+      <div className="page__head">
+        <Link to="/" className="link small">Continue shopping</Link>
+        <h1>Checkout</h1>
+      </div>
+      <div className="checkout">
+        <div>
+          {[2, 3, 3].map((n, i) => (
+            <div className="panel" key={i}>
+              <Skel w="45%" h="2rem" />
+              {Array.from({ length: n }, (_, j) => (
+                <Skel key={j} h={52} r={14} style={{ marginTop: "1.1rem" }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <aside className="summary" aria-label="Order summary">
+          <h3>Your order</h3>
+          <Skel h={48} />
+          <Skel h={48} />
+          <button className="btn btn--primary btn--block" type="button" disabled>Pay</button>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+export function CheckoutGate() {
+  const ready = useReady();
+  return ready ? <Checkout /> : <CheckoutSkeleton />;
 }

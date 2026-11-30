@@ -20,7 +20,7 @@ Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (ty
 - **Confirmation** (`/order/:ref`).
 - **Admin** (`/admin`, any password): orders (stats, status filter, table on desktop, cards on phones), order detail (delivery: Paid → Out for delivery → Delivered; pickup: Paid → Ready for pickup → Collected; or Cancelled; estimated Paystack fee and net; WhatsApp customer/recipient links; "Send to rider on WhatsApp" shares address, pin, phones and card message), products (edit name, section, description, sizes and prices, contents, show/hide, photo upload resized in the browser; add a product), **Settings** (`/admin/settings`; `/admin/delivery` redirects): shop pin, pickup address, contact (WhatsApp, call number, Instagram: shown in the footer and behind every "WhatsApp us"; until set, those render as dotted placeholder text), delivery bands, notice days, optional last day to order and last delivery/pickup day.
 - **Reset demo** in the admin bar restores the sample orders and products.
-- No product photos exist yet, so `components/Art.tsx` draws SVG placeholders; an uploaded photo replaces one.
+- Photos come from the owner's upload, else the stand-ins in `web/src/assets/photos/` (`photos.ts`), else a brand placeholder.
 - Newer Chrome returns a promise from `window.scrollTo`, so effects must use a block body (`useEffect(() => { … })`), never an expression body that returns a value.
 
 ## Brand material from the owner (29 Nov 2026)
@@ -31,13 +31,20 @@ Sent after she saw the demo (she said she loves it: "soooo nice and beautiful").
 - `docs/Assets/`: logo (wordmark and stacked wordmark), logomark, brand pattern and letterhead, as SVG, PNG, PDF, AI and EPS.
 - `docs/WhatsApp Image 2026-11-29 at 11.51.40.jpeg`: her Christmas 2026 flier, with prices, hamper contents, contact details and product photos.
 
-## New look: proposal and build plan (29 Nov 2026)
+## Look and feel
 
-`docs/ui-proposal/` holds the chosen direction for replacing the UI, "Night gallery": the shop as a gallery where each cake and hamper is a piece under its own light. It has a working mock-up (`mock/index.html`; the client's copy is at https://claude.ai/artifact/PLLX74P2zrY9zAj72ydGhE), the design spec, and a staged build plan with review gates for Sonnet (build) and Opus (review, plus three hard tasks). Start at its `README.md`. Not built yet.
+The "Night gallery" look is built (30 Nov 2026): the shop is a gallery where each cake and hamper is a piece under its own light. The design is in `docs/ui-proposal/01-design-spec.md`. The folder also has the mock-up (`mock/index.html`; the client's copy is at https://claude.ai/artifact/PLLX74P2zrY9zAj72ydGhE), the build plans and the review gates. Start at its `README.md`. Decisions made at each review gate are recorded under "Decisions at the gate" at the bottom of that stage's plan file (`02` to `05`).
 
-Points the user set: brand first with Christmas as a removable season layer; ease of use for shoppers comes before visual effect; the cake must never cover text; night and day modes (first visit follows the device, a lamp button switches); good animations, with a lighter effect level chosen automatically on slow phones; good loading states; usable on slow devices with poor internet (the spec has a speed budget). A first, plainer version was rejected as too basic; it is in git history only.
+Points the user set: brand first with Christmas as a removable season layer; ease of use for shoppers comes before visual effect; the cake must never cover text; good loading states; usable on slow devices with poor internet (the spec has a speed budget).
 
-Raffin (her heading font) is in `web/src/assets/fonts/` and its licence is still to be bought. Product photos are Unsplash stand-ins until hers arrive; hers must be shot from directly above for the round frame. Neither Raffin nor Aileron has a ₦ sign, so `qg-symbols-*.woff2` (four glyphs cut from Inter) supplies it.
+- **Two modes**, night and day. `web/index.html` has a small boot script that sets `data-mode` on `<html>` before first paint: the saved choice in `localStorage` key `qg.mode`, else the device's colour scheme. `web/src/mode.ts` (`useMode`, `setMode`) switches it, and the lamp button (`ModeButton.tsx`) calls it.
+- **Two effect levels**, full and lite. The boot script picks lite on reduced motion, data saver, or a phone with 2 GB of memory or 2 cores or fewer. `web/src/fx.ts` (`useFx`, `calm`, `dropToLite`) holds the level, and the room drops to lite for the session when frames run slow. For reviews, `?fx=lite` and `?fx=full` (before the `#`) force a level.
+- **The loading seam** is `web/src/loading.ts`, `useReady()`. It is true at once today, and `?slow` holds it back for 2.5 seconds so the skeletons can be seen. When the API is connected, return the store's real loading flag from it. Every screen already has its skeleton (`Skel.tsx`).
+- **Three fonts:** Raffin for headings and prices (`web/src/assets/fonts/Raffin-Regular.woff2`), Aileron for text, Lavishly Yours for the script lines (both from `@fontsource`). Neither Raffin nor Aileron has a ₦ sign, so "QG Symbols" (`qg-symbols-*.woff2`, four glyphs cut from Inter) supplies ₦ ″ − ×. Use `<Price>` (`components/Price.tsx`) for large prices, `naira()` in `format.ts` for body text. Never type a ✓: use the `Tick` icon (`components/Brand.tsx`).
+- **The season** is in `web/src/season.ts`. Set `SEASON_ON` to `false` and the hero, season bar, placard, section titles and card-message placeholder switch from the `CHRISTMAS` copy to the `OFF_SEASON` copy. `SHOW_YEAR_ROUND` shows or hides the "In the kitchen all year" section (it awaits the owner's yes).
+- **Photos:** `photos.ts` picks the photo and its frame shape. `SHOW_STAND_IN_CREDIT` is the footer's Unsplash line; turn it off when her own photos are up. Her photos must be shot from directly above for the round frame.
+- **Review tools** (run from `web/`): `npm run shots` takes screenshots and runs checks at 390 and 1440 in both modes (it needs `npm run dev`, or a URL such as `npm run shots http://localhost:4173`; flags `--slow`, `--mock`, `--no-targets`). `npm run perf` checks the speed budget on the production build (`npm run build && npm run preview` first).
+- **Raffin's licence is still to be bought.** The font is in the repo until then.
 
 ## Earlier visual review
 
@@ -58,12 +65,11 @@ The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_ca
 **From her Christmas flier (29 Nov 2026), now on the site and in the seeds:**
 - Santa 4 Family ₦150,000 and Santa 4 Friends ₦75,000 (her 23 Nov list said ₦130,000 and ₦65,000; the flier is newer). Both spelled "Santa 4".
 - Santa 4 Family: 5kg Golden Sella Basmati, Peak milk, complimentary cards.
-- Contact: WhatsApp +234 815 164 5058 and Instagram @queensgallery_cake are set as the defaults. She also has @queensgallery_dine and TikTok @Queensgallery_ile ife. Location wording: "Ibadan road, just before new Diganga hostel".
+- Contact: WhatsApp +234 815 164 5058 (also the call number) and Instagram @queensgallery_cake are set as the defaults. Confirmed 30 Nov 2026: `_cake`, not the letterhead's `_cakes`. She also has @queensgallery_dine and TikTok @Queensgallery_ile ife. Location wording: "Ibadan road, just before new Diganga hostel".
 - `V6` and `V10` were edited in place for this: no real database has applied them yet. Once one has, changes need a new migration.
 
-**Not yet reflected** (visual work waits for the design pass):
-- Her real cake is topped with candied fruit, orange slices and cashews, with no icing. The hamper is a cellophane-wrapped basket with a gold bow.
-- The brand deck describes a wider business than Christmas: breakfasts, small chops, cakes and desserts.
+**Not yet reflected** (waits for her own photos):
+- Her real cake is topped with candied fruit, orange slices and cashews, with no icing. The hamper is a cellophane-wrapped basket with a gold bow. The stand-in photos are Unsplash.
 
 ## Decisions so far
 
@@ -80,7 +86,7 @@ The hamper contents are in `web/src/data.ts` and `api/.../V10__seed_christmas_ca
 3. Santa 4 Family: does it include the 8″ cake or a loaf? (Her list says "8″ rich fruity Christmas cake loaf".) Were Baskets and Net removed on purpose?
 4. Is the business CAC-registered (affects the Paystack account type and cap)?
 5. Does she absorb the Paystack fee or pass it on?
-6. Contact: from the flier (above). Confirm the shop should link @queensgallery_cake, not @queensgallery_dine.
+6. Contact: settled (above). Adding @queensgallery_dine and the TikTok needs a data change; planned for after the UI build.
 7. Photos for each product. The flier has product shots of the three cake sizes and the hamper; she'll upload her own through the admin.
 
 **Questions doc sent to her:** `.docs/bakery-site/what-we-need-from-you.docx` in the Thrive repo folder (contact, story, servings, alcohol, hamper sizes, capacity and closed days, CAC, Paystack fee, international cards, rules). Daily order caps, closed days and an admin "due today" bake list are the next likely features (from the 29 Nov 2026 review).

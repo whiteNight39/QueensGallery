@@ -41,12 +41,12 @@ Brand constants: `--maroon #532029`, `--maroon-deep #3a1119`, `--night #14060a`,
 | --- | --- | --- | --- |
 | `--bg`, `--bg-2` | Page, alternate band | `#14060a`, `#1b080d` | `#fdf4eb`, `#f6e9dc` |
 | `--surface`, `--surface-2` | Panels; inputs and insets | `#260c13`, `#33141c` | `#fffaf4`, `#ffffff` |
-| `--text`, `--muted` | Body text, secondary text | `#fdf4eb`, `#cdb9b2` | `#2b1217`, `#6b5055` |
+| `--text`, `--muted` | Body text, secondary text | `#fdf4eb`, `#cdb9b2` | `#2b1217`, `#694e53` |
 | `--head` | Headings | ivory | maroon |
 | `--script-c` | Script line, eyebrows, numerals, the dimension line | yellow | teal |
 | `--price` | Large prices | yellow | maroon |
 | `--accent`, `--on-accent` | The primary button and every "selected" fill | yellow, `#3a1119` | maroon, ivory |
-| `--line`, `--line-strong` | Hairlines; borders of things you tap or type in | ivory 14% / 50% | maroon 15% / 55% |
+| `--line`, `--line-strong` | Hairlines; borders of things you tap or type in | ivory 14% / 50% | maroon 15% / 58% |
 | `--room`, `--room-2` | Room wall gradients | maroon to night | ivory |
 | `--light`, `--light-far`, `--cone` | The lamp | warm peach glow, beam | yellow sun patch, no beam |
 | `--pat` | Pattern tint | ivory 4.5% | maroon 4% |
@@ -54,7 +54,7 @@ Brand constants: `--maroon #532029`, `--maroon-deep #3a1119`, `--night #14060a`,
 | `--focus` | Focus ring | yellow | teal |
 | `--sk`, `--sk-hi` | Skeleton and photo placeholder | ivory 7% / 15% | maroon 7% / 14% |
 | `--bar`, `--bar-text` | Season bar | near-black, yellow | maroon, ivory |
-| `--teal-room`, `--gift-room` | "Find us" band, gift band | `#15322a`, `#10261f` | teal, mint |
+| `--teal-room`, `--gift-room` | "Find us" band, gift band | `#15322a`, `#10261f` | `#34594a` (darker than `--teal`), mint |
 
 Rules:
 
