@@ -1,9 +1,11 @@
-import { useId, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { xmasHas } from ".";
 import { Bauble, Bell, Berry, Bow, branch, Cone, Defs, Holly, Pine, Star, type Twig } from "./art";
+import { toyTree } from "./shake";
 import "./xmas.css";
 
-// Where each piece of the dressing hangs. Every piece is aria-hidden, holds nothing focusable and lets taps through.
+// Where each piece of the dressing hangs. Every piece is aria-hidden and holds nothing focusable. All let taps
+// through except the tree, which shakes when touched (shake.ts); its hit area is clear of every control.
 
 export interface PartProps {
   /** hero: corners and lights in the entrance room; tree: the tree on the hero floor (900px and wider);
@@ -196,39 +198,52 @@ const TREE_LIGHTS: [number, number][] = [
   [0.5, 0.25], [0.38, 0.36], [0.62, 0.41], [0.3, 0.52], [0.55, 0.55], [0.72, 0.62], [0.22, 0.7], [0.45, 0.7], [0.66, 0.77], [0.3, 0.82], [0.82, 0.8], [0.15, 0.87],
 ];
 
+/** The tree. It is also a toy (shake.ts): `__hit` takes the hover or tap, `__body` sways, `__burst` holds the flakes.
+ *  The wrapper makes no stacking context, so the drawing and the flakes stay behind the words while the hit area is above them. */
 function Tree({ className }: { className: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => (ref.current ? toyTree(ref.current) : undefined), []);
   return (
-    <div className={"xm-tree " + className} aria-hidden="true">
-      <Art className="xm-tree__art" box="0 0 120 180">
-        {(p) => (
-          <>
-            <ellipse cx="60" cy="176" rx="46" ry="4" fill={`url(#${p}h)`} />
-            <rect x="56" y="150" width="8" height="14" rx="1" className="xm-trunk" />
-            <path d="M44 160H76L72 177H48Z" fill={`url(#${p}m)`} />
-            <path d="M43 158H77V163H43Z" fill={`url(#${p}m)`} />
-            <Pine seed={50} w={0.62} twigs={TREE} />
-            <path d="M28 128Q60 140 94 120M36 98Q62 108 86 90M44 70Q62 78 78 62" className="xm-beads" fill="none" />
-            <Bauble p={p} x={30} y={141} r={5} />
-            <Bauble p={p} x={84} y={133} r={4.5} gold />
-            <Bauble p={p} x={58} y={118} r={4.8} />
-            <Bauble p={p} x={40} y={104} r={4} gold />
-            <Bauble p={p} x={78} y={98} r={4} />
-            <Bauble p={p} x={56} y={78} r={3.6} gold />
-            <Bauble p={p} x={70} y={58} r={3.2} />
-            <Bauble p={p} x={48} y={52} r={3} />
-            <g className="xm-gift">
-              <rect x="80" y="160" width="22" height="17" rx="1.5" fill={`url(#${p}s)`} />
-              <rect x="89" y="160" width="4" height="17" fill={`url(#${p}m)`} />
-              <path d="M91 160C86 152 80 154 84 159ZM91 160C96 152 102 154 98 159Z" fill={`url(#${p}m)`} />
-            </g>
-            <Star p={p} x={60} y={21} r={8} />
-          </>
-        )}
-      </Art>
-      <i className="xm-star-glow" />
-      {TREE_LIGHTS.map(([x, y], i) => (
-        <i key={i} className="xm-twinkle" style={{ left: x * 100 + "%", top: y * 100 + "%", "--d": (-((i * 1.3) % 4.1)).toFixed(2) + "s", "--u": (2.8 + ((i * 0.7) % 1.9)).toFixed(2) + "s" } as CSSProperties} />
-      ))}
+    <div ref={ref} className={"xm-tree " + className} aria-hidden="true">
+      <div className="xm-tree__body">
+        <Art className="xm-tree__art" box="0 0 120 180">
+          {(p) => (
+            <>
+              <ellipse cx="60" cy="176" rx="46" ry="4" fill={`url(#${p}h)`} />
+              <rect x="56" y="150" width="8" height="14" rx="1" className="xm-trunk" />
+              <path d="M44 160H76L72 177H48Z" fill={`url(#${p}m)`} />
+              <path d="M43 158H77V163H43Z" fill={`url(#${p}m)`} />
+              <Pine seed={50} w={0.62} twigs={TREE} />
+              <path d="M28 128Q60 140 94 120M36 98Q62 108 86 90M44 70Q62 78 78 62" className="xm-beads" fill="none" />
+              <Bauble p={p} x={30} y={141} r={5} />
+              <Bauble p={p} x={84} y={133} r={4.5} gold />
+              <Bauble p={p} x={58} y={118} r={4.8} />
+              <Bauble p={p} x={40} y={104} r={4} gold />
+              <Bauble p={p} x={78} y={98} r={4} />
+              <Bauble p={p} x={56} y={78} r={3.6} gold />
+              <Bauble p={p} x={70} y={58} r={3.2} />
+              <Bauble p={p} x={48} y={52} r={3} />
+              <g className="xm-gift">
+                <rect x="80" y="160" width="22" height="17" rx="1.5" fill={`url(#${p}s)`} />
+                <rect x="89" y="160" width="4" height="17" fill={`url(#${p}m)`} />
+                <path d="M91 160C86 152 80 154 84 159ZM91 160C96 152 102 154 98 159Z" fill={`url(#${p}m)`} />
+              </g>
+              <Star p={p} x={60} y={21} r={8} />
+            </>
+          )}
+        </Art>
+        <i className="xm-star-glow" />
+        {TREE_LIGHTS.map(([x, y], i) => (
+          <i key={i} className="xm-twinkle" style={{ left: x * 100 + "%", top: y * 100 + "%", "--d": (-((i * 1.3) % 4.1)).toFixed(2) + "s", "--u": (2.8 + ((i * 0.7) % 1.9)).toFixed(2) + "s" } as CSSProperties} />
+        ))}
+        <i className="xm-tree__flash">
+          <b className="xm-tree__flare" />
+          {TREE_LIGHTS.map(([x, y], i) => <b key={i} style={{ left: x * 100 + "%", top: y * 100 + "%" }} />)}
+        </i>
+        <i className="xm-tree__glint" />
+      </div>
+      <div className="xm-tree__burst" />
+      <i className="xm-tree__hit" />
     </div>
   );
 }
