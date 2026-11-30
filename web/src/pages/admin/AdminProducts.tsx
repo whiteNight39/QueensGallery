@@ -143,7 +143,7 @@ export function AdminProducts() {
       {!ready ? (
         <div className="admin-products" aria-busy="true">
           {[0, 1, 2].map((n) => (
-            <article key={n} className="admin-product panel">
+            <article key={n} className="admin-product panel panel--skel">
               <Skel w={76} h={76} r="50%" />
               <div className="admin-product__body">
                 <Skel w="60%" h="1.5rem" />
@@ -165,8 +165,10 @@ export function AdminProducts() {
                 <h3>{p.name}</h3>
                 <span className={"pill " + (p.visible ? "pill--done" : "pill--off")}>{p.visible ? "Live" : "Hidden"}</span>
               </div>
-              <p className="muted small">{p.category}{!p.image && " · no photo yet"}</p>
-              <p className="small">{p.options.map((o) => (p.options.length > 1 ? `${o.label} ${naira(o.price)}` : naira(o.price))).join(" · ")}</p>
+              <p className="muted small">{p.category}{!p.image && ", no photo yet"}</p>
+              <p className="small">{p.options.map((o, i) => (
+                <span key={i}>{i > 0 && ", "}<span className="admin-product__opt">{p.options.length > 1 ? `${o.label} ${naira(o.price)}` : naira(o.price)}</span></span>
+              ))}</p>
               <div className="admin-product__actions">
                 <button className="btn btn--ghost btn--sm" onClick={() => setEditing(p)}>Edit</button>
                 <button className="link small" onClick={() => saveProduct({ ...p, visible: !p.visible })}>{p.visible ? "Hide from shop" : "Show in shop"}</button>

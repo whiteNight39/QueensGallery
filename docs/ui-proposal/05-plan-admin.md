@@ -51,3 +51,31 @@ No logic changes anywhere in `pages/admin/`. **Every task ends with "Delete the 
 - [ ] `npm run shots` and `npm run shots -- --slow`; overflow 0, no console errors. `npm run build`. Commit: `Admin settings in the new look`
 
 **Stop. Gate 4 (`review-gates.md`).**
+
+## Decisions at the gate
+
+Gate 4 (1 Dec 2026), after the reviewer's findings. Fixed:
+
+1. **Admin bar hover** has no background (the `rgba(253, 244, 235, 0.08)` literal was in neither the mock nor the plan). The hover only turns the text ivory, and the transition is `color` alone.
+2. **Products price line** has no "A · B · C" strings: "no photo yet" follows a comma, and each size and price is a nowrap `.admin-product__opt` span, separated by ", ", so a label such as "8″ round" never splits. No other `·` or `&middot;` is left in the admin files.
+3. **Settings section titles** share the order-detail panel title rule (body font, 700, line-height 1.2). Computed styles match in both modes.
+4. **Products skeleton cards** have a min-height of 175px below 641px and 238px from 641px up. Measured against the real cards: 175 vs 175 to 216 at 390, 238 vs 238 at 1440.
+
+Accepted deviations from the mock:
+
+- **Admin bar:** `.adminbar__btn` is a 44px pill with a colour-only hover. The bar text is in `span.adminbar__name`, hidden under 560px. The logo link has an aria-label and is 44×44. The nav has `aria-label="Admin"`. A yellow 2px focus ring shows on the dark bar. The login field margin is zeroed (the grid gap spaces the fields).
+- **Orders:** `.tablewrap` uses `overflow-x: auto` (it never triggers from 900px up). `--stat-h` stays. The skeleton min-heights are tuned. `.detail .facts a` is a 44px target with a negative margin.
+- **Products and Settings** have no mock screens and were built from the plan and shared parts. `.editor__fields .field` is a one-column grid so size rows fit at 390. The Settings band grid is `130px 150px 44px`. `.panel.settings-error` has `role="alert"`. The Settings skeleton follows the plan's shape. Browser number validation still blocking save is existing behaviour.
+- **Legacy clean-up:** the deletions beyond the plan (`.block`, `.center`, `.back`, `.btn--light`, `.btn--outline-light`, the bridge `:root` variables, `.error`, `.link-btn`) are confirmed unused. `styles.css` holds only `@layer reset, legacy;`.
+- **Perf:** "Add to cart responds" at about 5.2 s is machine noise; the base commit gave about 5.1 s on the same loaded machine. The admin code is in separate chunks.
+- **Pin at 390:** a test artefact. The pin covers the map centre, so a centre click lands on the marker. Clicking off the marker works at every width.
+
+Carried to Stage 5 / the final gate:
+
+- **N1:** the order detail skeleton's first panel is 18px taller than the real one at 390 (shift 0.0001).
+- **N2:** the Orders skeleton has `aria-busy` only on `.stats`. Consider a wrapper.
+- **N3:** between 641 and about 860px the admin nav is cramped beside the bar buttons and "View shop" is cut off. Consider moving the wrap breakpoint to 899px.
+- **N4:** the Settings date inputs differ in width (about 233px with "Clear", about 260px without).
+- **N5:** "Order not found" is a bare `<p>`.
+- **N6:** the `Checkout.tsx:292` chip uses "&middot;" (rule 15).
+- Re-run the perf timing lines on an idle machine at the final gate ("Headline visible" read 2.75 to 3.93 s on this loaded machine, and the base commit read the same).
