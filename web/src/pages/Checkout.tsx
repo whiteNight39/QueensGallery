@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LockIcon } from "../components/Brand";
+import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
 import { Frame } from "../components/Frame";
 import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
@@ -8,6 +9,7 @@ import { PayBar } from "../components/PayBar";
 import { Skel } from "../components/Skel";
 import type { LatLng } from "../data";
 import { useReady } from "../loading";
+import { copy } from "../season";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
 import { anyPhone, ngPhone } from "../phone";
@@ -224,12 +226,12 @@ export function Checkout() {
 
           <fieldset className="panel">
             <legend><span>2</span>Is this a gift?</legend>
-            <div className="toggle">
-              <button type="button" aria-pressed={!f.isGift} className={!f.isGift ? "is-on" : ""} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
-              <button type="button" aria-pressed={f.isGift} className={f.isGift ? "is-on" : ""} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
+            <div className="seg" data-on={f.isGift ? "1" : "0"}>
+              <button type="button" aria-pressed={!f.isGift} onClick={() => update({ isGift: false }, "recipientName", "recipientPhone")}>No, it's for me</button>
+              <button type="button" aria-pressed={f.isGift} onClick={() => update({ isGift: true })}>Yes, send it to someone</button>
             </div>
             {f.isGift && (
-              <>
+              <div className="open" key="gift"><div>
                 <div className="grid2">
                   <div className="field"><label htmlFor="f-recipientName">Recipient's name</label><input {...a11y("recipientName")} value={f.recipientName} onChange={set("recipientName")} />{err("recipientName")}</div>
                   <div className="field">
@@ -242,22 +244,26 @@ export function Checkout() {
                   <input type="checkbox" checked={f.surprise} onChange={(e) => update({ surprise: e.target.checked })} />
                   <span>It's a surprise: call me to arrange it, not them</span>
                 </label>
-              </>
+              </div></div>
             )}
-            <label className="field">
-              <span>Message for the card <em className="muted">(optional)</em></span>
-              <textarea rows={3} maxLength={CARD_LIMIT} value={f.cardMessage} onChange={set("cardMessage")} placeholder="Merry Christmas! With love from…" />
-              <span className="field__hint">{f.cardMessage.length}/{CARD_LIMIT}</span>
-            </label>
+            <div className="cardwrite">
+              <div className="field">
+                <label htmlFor="f-cardMessage">Message for the card <em>(optional)</em></label>
+                <textarea id="f-cardMessage" rows={4} maxLength={CARD_LIMIT} value={f.cardMessage} onChange={set("cardMessage")} placeholder={copy.cardPlaceholder} />
+                <small>{CARD_LIMIT - f.cardMessage.length === 1 ? "1 character left" : `${CARD_LIMIT - f.cardMessage.length} characters left`}</small>
+              </div>
+              <CardNote aria-hidden={true} message={f.cardMessage.trim() || "Your message appears here."} foot="How your card will read" />
+            </div>
           </fieldset>
 
           <fieldset className="panel">
             <legend><span>3</span>Delivery</legend>
-            <div className="toggle">
-              <button type="button" aria-pressed={isDelivery} className={isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
-              <button type="button" aria-pressed={!isDelivery} className={!isDelivery ? "is-on" : ""} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
+            <div className="seg" data-on={isDelivery ? "0" : "1"}>
+              <button type="button" aria-pressed={isDelivery} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
+              <button type="button" aria-pressed={!isDelivery} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
             </div>
 
+            <div className="open" key={f.fulfilment}><div>
             {isDelivery ? (
               <>
                 <div className="field" id="f-pin" tabIndex={-1} aria-describedby={errors.pin ? "f-pin-err" : undefined}>
@@ -304,6 +310,7 @@ export function Checkout() {
                 <p>{delivery.pickupAddress}</p>
               </div>
             )}
+            </div></div>
 
             <div className="field date-field" id="f-date" tabIndex={-1}>
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>

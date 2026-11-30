@@ -37,3 +37,21 @@ fieldset.panel > legend span { width: 34px; height: 34px; border-radius: 50%; ba
   .paybar { display: flex; }
   .page--pay { padding-bottom: 7rem; }
 }
+
+/* switches (M11) */
+.seg { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px; margin-top: 1rem; }
+.seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--accent); transition: transform 0.4s var(--spring); }
+.seg[data-on="1"]::before { transform: translateX(100%); }
+.seg button { position: relative; min-height: 46px; font-weight: 700; font-size: 0.94rem; border-radius: 999px; transition: color 0.25s; padding: 0 0.4rem; white-space: normal; line-height: 1.15; }
+.seg button[aria-pressed="true"] { color: var(--on-accent); }
+
+/* fields that open when a switch changes (M9); closing is instant */
+.open { display: grid; grid-template-rows: 1fr; animation: open 0.45s var(--ease); }
+/* The padding and negative margin leave room for focus rings and the error shake inside the clipped box. */
+.open > div { min-height: 0; overflow: hidden; padding: 6px; margin: -6px; }
+@keyframes open { from { grid-template-rows: 0fr; opacity: 0; } }
+
+/* card message and its live preview (M12) */
+.cardwrite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 1.2rem; align-items: end; }
+.cardwrite .note { width: 100%; --tilt: 2deg; margin-bottom: 0.4rem; }
+@media (max-width: 899px) { .cardwrite { grid-template-columns: minmax(0, 1fr); } }
