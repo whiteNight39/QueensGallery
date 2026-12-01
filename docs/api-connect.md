@@ -123,8 +123,7 @@ Phase 1 changed nothing in `api/`; gaps 1 and 2 were fixed afterwards on this br
    - **Website:** keeps the ref as for any placed order and says Paystack didn't open; pressing Pay again (nothing changed) pays that same order through `order/pay`.
 3. **Timestamps have no time zone.** `createdAt`, `paidAt` and `expiresAt` arrive as Lagos wall-clock strings, e.g. `2026-12-01 10:00:00.123456` (the entities hold them as `String`). The website assumes `+01:00` (`lagosIso` in `map.ts`).
    - **Need:** ISO-8601 with an offset.
-4. **`isGift` naming is unconfirmed.** `OrderCreateRequest.isGift` and `OrderResponse.isGift` are Kotlin `is…` properties. jackson-module-kotlin should keep the name `isGift`, but some setups read and write `gift`. The website reads either on responses and sends `isGift`.
-   - **Phase 2:** place a gift order and check the recipient is stored and shown. If the request side expects `gift`, the server reads every order as not a gift and silently drops the recipient (or, if unknown fields are refused, answers `106` "The request body is missing or malformed.").
+4. **`isGift` naming: confirmed working** (test order QG-48354, 1 Dec 2026). The server reads `isGift`; the recipient and card message reached the confirmation page and both emails.
 5. **CORS allows every origin** (`config/WebConfig`). This is already noted in `api/docs/DEPLOYMENT.md`. Narrow it to the shop's address once it has its own domain.
 6. **`order/verify` can't tell a failed payment from a late one.** It returns the order still `AWAITING_PAYMENT` both for a declined card and for a payment whose webhook hasn't landed. The page therefore shows one "Waiting for your payment" state for both, with "Try paying again".
    - **Need:** Paystack's status (`success`, `failed`, `abandoned`, `pending`) in the verify response, so a declined payment can say so at once.
