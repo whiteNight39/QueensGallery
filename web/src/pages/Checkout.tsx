@@ -1,5 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_MODE } from "../api/config";
+import { isApiError, messageOf } from "../api/http";
+import { clearDraft, DRAFT_KEY, loadPlaced, rememberPending, savePlaced } from "../checkoutMemory";
 import { LockIcon, Tick } from "../components/Brand";
 import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
@@ -14,12 +17,11 @@ import { copy } from "../season";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
 import { distanceKm, feeFor } from "../geo";
 import { anyPhone, ngPhone } from "../phone";
+import type { PlacedOrder } from "../storeContext";
 import { useCartDetails, useStore } from "../store";
 
 const CARD_LIMIT = 200;
 const QUICK_DAYS = 4; // date buttons before "Other date"
-// What the buyer has typed survives a reload, or the phone dropping the tab while they check WhatsApp.
-const DRAFT_KEY = "qg.v6.checkout";
 
 const BLANK = {
   name: "", phone: "", email: "",
@@ -43,9 +45,18 @@ const weekday = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(
 const dayMonth = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 
 export function Checkout() {
-  const { placeOrder, delivery } = useStore();
+  const { placeOrder, startCheckout, payAgain, reloadCatalogue, delivery } = useStore();
   const { lines, subtotal } = useCartDetails();
   const navigate = useNavigate();
+  // API mode: the order being placed (one at a time: Pay here and on the phone's pay bar both submit the form),
+  // and the one placed whose server total differs from what this page showed.
+  const submitting = useRef(false);
+  const [placing, setPlacing] = useState(false);
+  const [placed, setPlacedState] = useState<(PlacedOrder & { key: string }) | null>(() => (API_MODE ? loadPlaced() : null));
+  const setPlaced = (p: PlacedOrder & { key: string }) => {
+    savePlaced(p);
+    setPlacedState(p);
+  };
 
   const [f, setF] = useState<Form>(() => ({ ...BLANK, ...loadDraft().f }));
   const [pin, setPin] = useState<LatLng | undefined>(() => loadDraft().pin);
@@ -62,6 +73,18 @@ export function Checkout() {
       /* private mode: the form just won't survive a reload */
     }
   }, [f, pin]);
+
+  // Back from Paystack with the browser's back button: the page may come back from the cache still "placing".
+  useEffect(() => {
+    if (!API_MODE) return;
+    const back = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      submitting.current = false;
+      setPlacing(false);
+    };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
 
   const clearErrors = (...keys: FieldKey[]) =>
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k as FieldKey))));
@@ -158,7 +181,65 @@ export function Checkout() {
       el?.focus({ preventScroll: true });
       return;
     }
-    setPaying(true);
+    if (API_MODE) void placeWithApi();
+    else setPaying(true);
+  };
+
+  // API mode: the server prices the order and starts its Paystack payment; the buyer goes to Paystack's page.
+  // Paystack sends them back to /#/order/{ref}?reference=…, where the confirmation page verifies the payment.
+  const placeWithApi = async () => {
+    if (submitting.current) return;
+    const draft = {
+      name: f.name.trim(),
+      phone: anyPhone(f.phone)!,
+      email: f.email.trim(),
+      isGift: f.isGift,
+      recipient: f.isGift ? { name: f.recipientName.trim(), phone: ngPhone(f.recipientPhone)! } : undefined,
+      surprise: f.isGift && f.surprise,
+      cardMessage: f.cardMessage.trim() || undefined,
+      fulfilment: f.fulfilment,
+      location: isDelivery ? pin : undefined,
+      address: isDelivery ? f.address.trim() : undefined,
+      notes: f.notes.trim() || undefined,
+      date: f.date,
+      lines: lines.map((l) => ({ product: l.product, optionId: l.optionId, qty: l.qty })),
+    };
+    const key = JSON.stringify({ ...draft, lines: lines.map((l) => [l.productId, l.optionId, l.qty]) });
+    const reuse = placed && placed.key === key ? placed : null;
+    // Unchanged since the order was placed, but the server's total still differs from this page: show its numbers again.
+    if (reuse && reuse.order.total !== total) {
+      setPaying(true);
+      return;
+    }
+    submitting.current = true;
+    setPlacing(true);
+    setFormError("");
+    try {
+      if (reuse) {
+        // Back from Paystack (or from the price check) with nothing changed: pay the same order, don't make another.
+        window.location.assign(await payAgain(reuse.order.ref)); // the button stays busy while the browser leaves
+        return;
+      }
+      const result = await startCheckout(draft);
+      rememberPending(result.order.ref, draft.email);
+      setPlaced({ ...result, key });
+      if (result.order.total === total) {
+        window.location.assign(result.paymentUrl);
+        return;
+      }
+      // The server's total differs from what this page showed (a price or a fee changed): show its numbers first.
+      setPaying(true);
+      reloadCatalogue();
+    } catch (e) {
+      // order/pay refuses an order that is already paid or cancelled: the confirmation page says which.
+      if (reuse && isApiError(e) && e.code === "106") {
+        navigate(`/order/${reuse.order.ref}`);
+        return;
+      }
+      setFormError(messageOf(e));
+    }
+    submitting.current = false;
+    setPlacing(false);
   };
 
   const pay = () => {
@@ -179,11 +260,7 @@ export function Checkout() {
         date: f.date,
         notes: f.notes.trim() || undefined,
       });
-      try {
-        sessionStorage.removeItem(DRAFT_KEY);
-      } catch {
-        /* nothing saved */
-      }
+      clearDraft();
       navigate(`/order/${order.ref}`);
     }, 1200);
   };
@@ -389,7 +466,14 @@ export function Checkout() {
           <div className="row row--total"><span>Total</span><span className="num">{naira(total)}</span></div>
           {formError && <p className="field-error formnote is-on" role="alert">{formError}</p>}
           {hasErrors && !formError && <p className="field-error formnote is-on" role="alert">Please check the fields marked in red.</p>}
-          <button className="btn btn--primary btn--block" type="submit" id="pay-main">Pay {naira(total)}</button>
+          {API_MODE ? (
+            <button className={"btn btn--primary btn--block" + (placing ? " is-busy" : "")} type="submit" id="pay-main" disabled={placing}>
+              <span className="btn__rest">Pay {naira(total)}</span>
+              {placing && <span className="btn__busy"><i className="spin" />Taking you to Paystack…</span>}
+            </button>
+          ) : (
+            <button className="btn btn--primary btn--block" type="submit" id="pay-main">Pay {naira(total)}</button>
+          )}
           <p className="trust"><LockIcon />Secured by Paystack</p>
           <ul className="methods" aria-label="Ways to pay">
             <li>Card</li><li>Bank transfer</li><li>USSD</li><li>OPay</li>
@@ -398,7 +482,24 @@ export function Checkout() {
         </aside>
       </form>
 
-      {paying && (
+      {API_MODE && paying && placed && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Payment">
+          <div className="modal__box">
+            <p className="small muted">Order {placed.order.ref}</p>
+            <h2><Price amount={placed.order.total} /></h2>
+            <p className="muted">
+              The total changed since this page opened: {naira(placed.order.subtotal)} for your order
+              {placed.order.fulfilment === "delivery" ? ` and ${naira(placed.order.deliveryFee)} for delivery` : ""}. This is what you'll pay on Paystack.
+            </p>
+            <div className="modal__actions">
+              <button className="btn btn--ghost" onClick={() => setPaying(false)}>Back</button>
+              <a className="btn btn--primary" href={placed.paymentUrl}>Pay with Paystack</a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!API_MODE && paying && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Payment">
           <div className="modal__box">
             <p className="small muted">Demo payment</p>
@@ -412,7 +513,7 @@ export function Checkout() {
         </div>
       )}
     </main>
-    <PayBar total={total} formId="checkout-form" watchId="pay-main" />
+    <PayBar total={total} formId="checkout-form" watchId="pay-main" busy={API_MODE ? placing : undefined} />
     </>
   );
 }

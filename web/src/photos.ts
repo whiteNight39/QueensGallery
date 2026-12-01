@@ -35,9 +35,16 @@ const FRIENDS = standIn(friends400, 400, friends720, 720);
 
 const isLoaf = (option?: ProductOption) => !!option && /loaf/i.test(option.label);
 
+/**
+ * Her uploads live on Cloudinary (with the API). Ask for a 900 px copy in the best format the phone takes (WebP or AVIF),
+ * by adding a transformation after /upload/. Anything else (the demo's data URLs) is used as it is.
+ */
+const sized = (url: string) =>
+  /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) ? url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_900/") : url;
+
 /** The photo to show: the owner's upload if there is one, else a stand-in, else undefined. */
 export function photoFor(product: Product, option?: ProductOption): Photo | undefined {
-  if (product.image) return { src: product.image };
+  if (product.image) return { src: sized(product.image) };
   if (product.id === "christmas-cake") return isLoaf(option) ? LOAF : CAKE;
   if (product.id === "santa-4-family") return FAMILY;
   if (product.id === "santa-4-friends") return FRIENDS;

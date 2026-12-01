@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { API_MODE } from "../../api/config";
+import { messageOf } from "../../api/http";
 import { Frame } from "../../components/Frame";
 import { Skel } from "../../components/Skel";
 import { useReady } from "../../loading";
@@ -6,8 +8,9 @@ import type { Product } from "../../data";
 import { naira } from "../../format";
 import { useStore } from "../../store";
 
-// Shrink uploads so a phone photo fits in browser storage (the real build uploads to file storage).
-function resizeImage(file: File, max = 900): Promise<string> {
+// Shrinks a photo to at most `max` px on its long side. The demo keeps it in browser storage; with the API it is what
+// goes to Cloudinary, so a phone photo uploads quickly on a poor connection.
+function drawScaled(file: File, max: number): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -17,12 +20,21 @@ function resizeImage(file: File, max = 900): Promise<string> {
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(img.src);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
+      resolve(canvas);
     };
     img.onerror = reject;
     img.src = URL.createObjectURL(file);
   });
 }
+
+const resizeImage = async (file: File, max = 900) => (await drawScaled(file, max)).toDataURL("image/jpeg", 0.82);
+
+// 1200 px: sharp enough for the largest frame (the stand-ins top out at 880 px), small enough to upload on a slow
+// connection. The shop then asks Cloudinary for a 900 px WebP/AVIF copy (photos.ts).
+const resizeForUpload = async (file: File, max = 1200) => {
+  const canvas = await drawScaled(file, max);
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/jpeg", 0.85));
+};
 
 const blank = (): Product => ({
   id: "p-" + Date.now(),
@@ -35,10 +47,12 @@ const blank = (): Product => ({
 });
 
 function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => void }) {
-  const { saveProduct } = useStore();
+  const { saveProduct, uploadPhoto } = useStore();
   const [p, setP] = useState<Product>(initial);
   const [contents, setContents] = useState((initial.contents ?? []).join("\n"));
   const [warn, setWarn] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const isNew = !initial.name;
 
   const setOption = (i: number, patch: Partial<Product["options"][number]>) =>
@@ -46,21 +60,50 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 
   const onPhoto = async (file?: File) => {
     if (!file) return;
-    try {
-      setP({ ...p, image: await resizeImage(file) });
-    } catch {
-      setWarn("That file couldn't be read as an image.");
+    if (!API_MODE) {
+      try {
+        setP({ ...p, image: await resizeImage(file) });
+      } catch {
+        setWarn("That file couldn't be read as an image.");
+      }
+      return;
     }
+    // With the API: signed by the API, sent straight to Cloudinary, and its URL saved on the product with Save.
+    setUploading(true);
+    setWarn("");
+    try {
+      let image: Blob = file;
+      let name = file.name || "photo.jpg";
+      try {
+        image = await resizeForUpload(file);
+        name = "photo.jpg";
+      } catch {
+        /* the browser can't draw it (e.g. HEIC outside Safari): send the original, Cloudinary accepts it */
+      }
+      const url = await uploadPhoto(image, name);
+      setP((cur) => ({ ...cur, image: url }));
+    } catch (x) {
+      setWarn(messageOf(x));
+    }
+    setUploading(false);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving || uploading) return;
     const items = contents.split("\n").map((s) => s.trim()).filter(Boolean);
-    const stored = saveProduct({ ...p, name: p.name.trim(), contents: items.length ? items : undefined });
-    if (!stored) {
-      alert("Saved for this visit, but the photo is too large for the demo to remember after a refresh.");
+    setSaving(true);
+    setWarn("");
+    try {
+      const stored = await saveProduct({ ...p, name: p.name.trim(), contents: items.length ? items : undefined });
+      if (!stored) {
+        alert("Saved for this visit, but the photo is too large for the demo to remember after a refresh.");
+      }
+      onClose();
+    } catch (x) {
+      setWarn(messageOf(x));
+      setSaving(false);
     }
-    onClose();
   };
 
   return (
@@ -74,9 +117,10 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
             {p.category === "Cakes" && (
               <p className="small muted">For the round frame, photograph the cake from directly above, in the middle of the picture.</p>
             )}
-            <label className="btn btn--ghost btn--block file-btn">
-              {p.image ? "Change photo" : "Upload photo"}
-              <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+            <label className={"btn btn--ghost btn--block file-btn" + (uploading ? " is-busy" : "")} aria-busy={uploading || undefined}>
+              <span className="btn__rest">{p.image ? "Change photo" : "Upload photo"}</span>
+              {uploading && <span className="btn__busy"><i className="spin" />Uploading…</span>}
+              <input type="file" accept="image/*" disabled={uploading} onChange={(e) => { void onPhoto(e.target.files?.[0]); if (API_MODE) e.target.value = ""; }} />
             </label>
             {p.image && <button type="button" className="link small" onClick={() => setP({ ...p, image: undefined })}>Remove photo</button>}
             {warn && <p className="small editor__warn" role="alert">{warn}</p>}
@@ -120,7 +164,10 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 
         <div className="modal__actions">
           <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn btn--primary">Save</button>
+          <button type="submit" className={"btn btn--primary" + (saving ? " is-busy" : "")} disabled={saving || uploading}>
+            <span className="btn__rest">Save</span>
+            {saving && <span className="btn__busy"><i className="spin" />Saving…</span>}
+          </button>
         </div>
       </form>
     </div>
@@ -130,7 +177,21 @@ function ProductEditor({ initial, onClose }: { initial: Product; onClose: () => 
 export function AdminProducts() {
   const { products, saveProduct } = useStore();
   const [editing, setEditing] = useState<Product | null>(null);
-  const ready = useReady();
+  const ready = useReady("admin");
+  // Hide/show: with the API a round trip, so one at a time per product and a refusal shown.
+  const [toggling, setToggling] = useState<string | null>(null);
+  const [toggleError, setToggleError] = useState("");
+  const toggle = async (p: Product) => {
+    if (toggling) return;
+    setToggling(p.id);
+    setToggleError("");
+    try {
+      await saveProduct({ ...p, visible: !p.visible });
+    } catch (e) {
+      setToggleError(messageOf(e));
+    }
+    setToggling(null);
+  };
 
   return (
     <>
@@ -139,6 +200,7 @@ export function AdminProducts() {
         <button className="btn btn--primary" onClick={() => setEditing(blank())} disabled={!ready}>New product</button>
       </div>
       <p className="muted">Only products marked <strong>Live</strong> appear in the shop.</p>
+      {toggleError && <p className="panel settings-error" role="alert">{toggleError}</p>}
 
       {!ready ? (
         <div className="admin-products" aria-busy="true">
@@ -171,7 +233,7 @@ export function AdminProducts() {
               ))}</p>
               <div className="admin-product__actions">
                 <button className="btn btn--ghost btn--sm" onClick={() => setEditing(p)}>Edit</button>
-                <button className="link small" onClick={() => saveProduct({ ...p, visible: !p.visible })}>{p.visible ? "Hide from shop" : "Show in shop"}</button>
+                <button className="link small" disabled={toggling !== null} aria-busy={toggling === p.id || undefined} onClick={() => void toggle(p)}>{p.visible ? "Hide from shop" : "Show in shop"}</button>
               </div>
             </div>
           </article>
