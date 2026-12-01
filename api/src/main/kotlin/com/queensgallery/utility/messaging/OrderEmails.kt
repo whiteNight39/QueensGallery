@@ -68,7 +68,8 @@ object OrderEmails {
             )))
             append(p("Open the admin to update the order as it goes out."))
         }
-        return Email("New order ${order.orderRef}: ${money(order.orderTotal)}, ${if (isDelivery) "delivery" else "pickup"} ${prettyDate(order.orderDate)}", wrap(body))
+        // The subject is plain text, so the naira sign itself, not the HTML entity money() writes for the body.
+        return Email("New order ${order.orderRef}: ${money(order.orderTotal).replace("&#8358;", "₦")}, ${if (isDelivery) "delivery" else "pickup"} ${prettyDate(order.orderDate)}", wrap(body))
     }
 
     /** Escapes text a customer typed before it goes into HTML. */

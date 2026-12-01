@@ -9,6 +9,7 @@ import com.queensgallery.model.request.OrderCreateRequest
 import com.queensgallery.model.request.OrderUpdateRequest
 import com.queensgallery.model.response.BaseDataResponse
 import com.queensgallery.model.response.OrderItemResponse
+import com.queensgallery.model.response.OrderPaymentResponse
 import com.queensgallery.model.response.OrderResponse
 import com.queensgallery.repository.database.OrderRepository
 import com.queensgallery.repository.database.ProductRepository
@@ -40,6 +41,10 @@ class OrderService(
     /**
      * Checkout. Every price comes from the database and the delivery fee from the pin, never from the browser.
      * The order starts AWAITING_PAYMENT and the response carries the Paystack page to pay on.
+     *
+     * The order is saved before Paystack is asked. If Paystack won't start the payment, the order still comes back
+     * (code 00, `paymentUrl` null) so the buyer keeps its ref and pays it through `order/pay`, instead of placing a
+     * second one. It stays AWAITING_PAYMENT, like any order not yet paid.
      */
     fun create(request: OrderCreateRequest): BaseDataResponse {
         val setting = settingRepository.read() ?: throw SuspectedMalfunction("Shop settings are missing.")
@@ -113,31 +118,36 @@ class OrderService(
             order.orderRef = "QG-" + Random.nextInt(10000, 100000)
             val created = orderRepository.create(order, items)
             if (created != null) {
-                val paymentUrl = paymentService.start(created)
-                return BaseDataResponse("00", "Order created.", toResponse(created, items).copy(paymentUrl = paymentUrl))
+                val paymentUrl = try {
+                    paymentService.start(created)
+                } catch (e: Exception) {
+                    // The class only: the message of an unexpected one could carry request details.
+                    logger.warn { "Order ${created.orderRef} placed, but its payment didn't start (${e.javaClass.simpleName})" }
+                    null
+                }
+                val message = if (paymentUrl != null) "Order created." else "Your order is placed, but the payment didn't start. Please try paying again."
+                return BaseDataResponse("00", message, toResponse(created, items).copy(paymentUrl = paymentUrl))
             }
         }
         logger.error { "Could not find a free order ref after $REF_ATTEMPTS attempts" }
         throw SuspectedMalfunction("We couldn't place your order. Please try again.")
     }
 
-    /**
-     * Refs are short enough to guess, so anyone but the owner must also give the email or phone the order was
-     * placed with. A wrong one looks exactly like an unknown ref.
-     */
+    /** An order by its ref, for the owner or for a buyer who gives its email or phone ([findForBuyer]). */
     fun read(orderRef: String, contact: String?, isOwner: Boolean): BaseDataResponse {
-        val order = orderRepository.readByRef(orderRef.trim())
-            ?.takeIf { isOwner || placedWith(it, contact) }
-            ?: throw UnableToLocateRecordException("Order not found. Check the order number and the email or phone you used.")
+        val order = findForBuyer(orderRef, contact, isOwner)
         return BaseDataResponse("00", "Success", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))))
     }
 
-    /** A new payment attempt for an order still awaiting payment. */
-    fun pay(orderRef: String): BaseDataResponse {
-        val order = orderRepository.readByRef(orderRef.trim()) ?: throw UnableToLocateRecordException("Order not found.")
+    /**
+     * A new payment attempt for an order still awaiting payment. The same contact rule as [read], so a guessed ref
+     * can neither read the order nor start a payment on it. Returns only the ref and Paystack's page.
+     */
+    fun pay(orderRef: String, contact: String?, isOwner: Boolean): BaseDataResponse {
+        val order = findForBuyer(orderRef, contact, isOwner)
         if (order.orderStatus != OrderStatus.AWAITING_PAYMENT) throw BadRequestException("This order is ${label(order.orderStatus)}, so there's nothing to pay.")
         val paymentUrl = paymentService.start(order)
-        return BaseDataResponse("00", "Payment started.", toResponse(order, orderRepository.readItems(listOf(order.orderId!!))).copy(paymentUrl = paymentUrl))
+        return BaseDataResponse("00", "Payment started.", OrderPaymentResponse(ref = order.orderRef, paymentUrl = paymentUrl))
     }
 
     /** The confirmation page, after Paystack sends the buyer back: checks the payment and returns the order. */
@@ -227,6 +237,15 @@ class OrderService(
         },
     )
 
+    /**
+     * Refs are short enough to guess, so anyone but the owner must also give the email or phone the order was
+     * placed with. A wrong or missing one looks exactly like an unknown ref.
+     */
+    private fun findForBuyer(orderRef: String, contact: String?, isOwner: Boolean): Order =
+        orderRepository.readByRef(orderRef.trim())
+            ?.takeIf { isOwner || placedWith(it, contact) }
+            ?: throw UnableToLocateRecordException(NOT_FOUND)
+
     private fun placedWith(order: Order, contact: String?): Boolean {
         val given = contact?.trim()?.ifEmpty { null } ?: return false
         if (given.equals(order.orderCustomerEmail, ignoreCase = true)) return true
@@ -240,5 +259,6 @@ class OrderService(
 
     companion object {
         private const val REF_ATTEMPTS = 5
+        private const val NOT_FOUND = "Order not found. Check the order number and the email or phone you used."
     }
 }

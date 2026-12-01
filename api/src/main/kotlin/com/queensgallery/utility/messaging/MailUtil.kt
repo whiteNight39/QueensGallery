@@ -37,9 +37,11 @@ class MailUtil(
                 setText(body.orEmpty(), true)
             }
             javaMailSender.send(message)
-            logger.info { "Email sent to $email, for $subject" }
+            // Never the address: it is a buyer's personal detail. Subjects carry only the order ref.
+            logger.info { "Email sent: $subject" }
         } catch (error: Exception) {
-            logger.error { "Email to $email failed: ${error.javaClass.simpleName}: ${error.message}" }
+            // The error class only: SMTP error messages often repeat the recipient's address.
+            logger.error { "Email failed: $subject: ${error.javaClass.simpleName}" }
         }
     }
 }

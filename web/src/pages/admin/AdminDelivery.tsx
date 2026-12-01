@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { messageOf } from "../../api/http";
 import { Tick } from "../../components/Brand";
 import { MapPicker } from "../../components/LazyMap";
 import { Skel } from "../../components/Skel";
@@ -8,11 +9,18 @@ import { anyPhone, showPhone } from "../../phone";
 import { useReady } from "../../loading";
 import { useStore } from "../../store";
 
+// The form starts from the settings as they are; with the API those arrive after the first render,
+// so the form is drawn afresh once they're in.
 export function AdminDelivery() {
+  const ready = useReady("admin");
+  return <SettingsForm key={ready ? "ready" : "waiting"} ready={ready} />;
+}
+
+function SettingsForm({ ready }: { ready: boolean }) {
   const { delivery, saveDelivery } = useStore();
-  const ready = useReady();
   const [d, setD] = useState<DeliverySettings>(delivery);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   // Numbers as she types them; checked and stored as +234… on save.
   const [whatsapp, setWhatsapp] = useState(delivery.contact.whatsapp ? showPhone(delivery.contact.whatsapp) : "");
@@ -29,8 +37,9 @@ export function AdminDelivery() {
   const sortedBands = [...d.bands].sort((a, b) => a.upToKm - b.upToKm);
   const maxKm = sortedBands.length ? sortedBands[sortedBands.length - 1].upToKm : 0;
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!d.bands.length) return setError("Add at least one distance band, or customers can only pick up.");
     if (d.bands.some((b) => !(b.upToKm > 0))) return setError("Every band needs a distance above 0 km.");
     if (new Set(d.bands.map((b) => b.upToKm)).size !== d.bands.length) return setError("Two bands have the same distance.");
@@ -47,12 +56,19 @@ export function AdminDelivery() {
       ...d, bands: sortedBands, deadline: d.deadline || undefined, lastDate: d.lastDate || undefined,
       contact: { whatsapp: wa, phone: tel, instagram: ig },
     };
-    saveDelivery(clean);
-    setD(clean);
-    setWhatsapp(wa ? showPhone(wa) : "");
-    setPhone(tel ? showPhone(tel) : "");
-    setInstagram(ig ?? "");
-    setSaved(true);
+    setSaving(true);
+    try {
+      // With the API this is the settings as the server saved them (it tidies phones and the Instagram handle).
+      const stored = await saveDelivery(clean);
+      setD(stored);
+      setWhatsapp(stored.contact.whatsapp ? showPhone(stored.contact.whatsapp) : "");
+      setPhone(stored.contact.phone ? showPhone(stored.contact.phone) : "");
+      setInstagram(stored.contact.instagram ?? "");
+      setSaved(true);
+    } catch (x) {
+      setError(messageOf(x));
+    }
+    setSaving(false);
   };
 
   return (
@@ -61,7 +77,10 @@ export function AdminDelivery() {
         <h1>Settings</h1>
         <div className="page__actions">
           {saved && <span className="saved"><Tick /> Saved</span>}
-          <button className="btn btn--primary" type="submit" disabled={!ready}>Save changes</button>
+          <button className={"btn btn--primary" + (saving ? " is-busy" : "")} type="submit" disabled={!ready || saving}>
+            <span className="btn__rest">Save changes</span>
+            {saving && <span className="btn__busy"><i className="spin" />Saving…</span>}
+          </button>
         </div>
       </div>
       {error && <p className="panel settings-error" role="alert">{error}</p>}

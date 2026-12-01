@@ -1,8 +1,13 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
+import { API_MODE } from "./api/config";
+import { ApiStoreProvider } from "./apiStore";
 import {
   DEFAULT_DELIVERY, DEFAULT_PRODUCTS, SAMPLE_ORDERS,
-  type DeliverySettings, type Order, type OrderStatus, type Product,
+  type DeliverySettings, type Order, type Product,
 } from "./data";
+import { Ctx, load, save, useCartState, type Store } from "./storeContext";
+
+export type { CartLine } from "./storeContext";
 
 // Demo-only state, kept in the browser so an order placed in the shop shows up in the admin.
 // Bump the version when a shape changes so old browsers start from the new samples.
@@ -11,63 +16,18 @@ const KEYS = {
   delivery: "qg.v6.delivery", admin: "qg.v6.admin",
 };
 
-function load<T>(key: string, fallback: T, storage: () => Storage = () => localStorage): T {
-  try {
-    const raw = storage().getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+const notInDemo = () => Promise.reject(new Error("Not available in the demo"));
+const ALWAYS_READY: Store["status"] = { shop: "ready", admin: "ready" };
 
-function save(key: string, value: unknown, storage: () => Storage = () => localStorage): boolean {
-  try {
-    storage().setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export interface CartLine {
-  productId: string;
-  optionId: string;
-  qty: number;
-}
-
-interface Store {
-  products: Product[];
-  saveProduct: (p: Product) => boolean;
-  delivery: DeliverySettings;
-  saveDelivery: (d: DeliverySettings) => void;
-  cart: CartLine[];
-  addToCart: (productId: string, optionId: string, qty?: number) => void;
-  setQty: (productId: string, optionId: string, qty: number) => void;
-  clearCart: () => void;
-  cartOpen: boolean;
-  lastAdded: { n: number; text: string } | null; // drives the "Added to cart" toast
-  setCartOpen: (open: boolean) => void;
-  orders: Order[];
-  placeOrder: (o: Omit<Order, "ref" | "createdAt" | "status">) => Order;
-  setOrderStatus: (ref: string, status: OrderStatus) => void;
-  isAdmin: boolean;
-  setAdmin: (v: boolean) => void;
-  resetDemo: () => void;
-}
-
-const Ctx = createContext<Store | null>(null);
-
-export function StoreProvider({ children }: { children: ReactNode }) {
+/** The localStorage demo: what the GitHub Pages site runs (built without VITE_API_URL). */
+function DemoStoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(() => load(KEYS.products, DEFAULT_PRODUCTS));
   const [orders, setOrders] = useState<Order[]>(() => load(KEYS.orders, SAMPLE_ORDERS));
   const [delivery, setDelivery] = useState<DeliverySettings>(() => load(KEYS.delivery, DEFAULT_DELIVERY));
-  const [cart, setCart] = useState<CartLine[]>(() => load(KEYS.cart, []));
-  const [cartOpen, setCartOpen] = useState(false);
-  const [lastAdded, setLastAdded] = useState<Store["lastAdded"]>(null);
+  const cartState = useCartState(products, KEYS.cart);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => load(KEYS.admin, false, () => sessionStorage));
 
   useEffect(() => void save(KEYS.orders, orders), [orders]);
-  useEffect(() => void save(KEYS.cart, cart), [cart]);
   useEffect(() => void save(KEYS.delivery, delivery), [delivery]);
 
   const saveProduct = (p: Product) => {
@@ -77,31 +37,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A large photo can exceed browser storage; keep it for this visit anyway.
     const stored = save(KEYS.products, next);
     setProducts(next);
-    return stored;
+    return Promise.resolve(stored);
   };
-
-  const addToCart = (productId: string, optionId: string, qty = 1) => {
-    setCart((c) => {
-      const hit = c.find((l) => l.productId === productId && l.optionId === optionId);
-      return hit
-        ? c.map((l) => (l === hit ? { ...l, qty: l.qty + qty } : l))
-        : [...c, { productId, optionId, qty }];
-    });
-    // Stay on the page: the toast and the cart badges confirm it; the drawer opens only on request.
-    const product = products.find((p) => p.id === productId);
-    const option = product?.options.find((o) => o.id === optionId);
-    if (product) {
-      const text = product.name + (option && product.options.length > 1 ? `, ${option.label}` : "");
-      setLastAdded((prev) => ({ n: (prev?.n ?? 0) + 1, text }));
-    }
-  };
-
-  const setQty = (productId: string, optionId: string, qty: number) =>
-    setCart((c) =>
-      qty <= 0
-        ? c.filter((l) => !(l.productId === productId && l.optionId === optionId))
-        : c.map((l) => (l.productId === productId && l.optionId === optionId ? { ...l, qty } : l)),
-    );
 
   const placeOrder: Store["placeOrder"] = (o) => {
     const order: Order = {
@@ -111,12 +48,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       status: "Paid",
     };
     setOrders((list) => [order, ...list]);
-    setCart([]);
+    cartState.setCart([]);
     return order;
   };
 
-  const setOrderStatus = (ref: string, status: OrderStatus) =>
+  const setOrderStatus: Store["setOrderStatus"] = (ref, status) => {
     setOrders((list) => list.map((o) => (o.ref === ref ? { ...o, status } : o)));
+    return Promise.resolve();
+  };
 
   const setAdmin = (v: boolean) => {
     save(KEYS.admin, v, () => sessionStorage);
@@ -132,20 +71,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setProducts(DEFAULT_PRODUCTS);
     setOrders(SAMPLE_ORDERS);
     setDelivery(DEFAULT_DELIVERY);
-    setCart([]);
+    cartState.setCart([]);
   };
 
+  const { cart, addToCart, setQty, clearCart, cartOpen, setCartOpen, lastAdded } = cartState;
   return (
     <Ctx.Provider
       value={{
-        products, saveProduct, delivery, saveDelivery: setDelivery, cart, addToCart, setQty, clearCart: () => setCart([]),
-        cartOpen, setCartOpen, lastAdded, orders, placeOrder, setOrderStatus, isAdmin, setAdmin, resetDemo,
+        products, saveProduct, uploadPhoto: notInDemo,
+        delivery, saveDelivery: (d) => { setDelivery(d); return Promise.resolve(d); },
+        cart, addToCart, setQty, clearCart, cartOpen, setCartOpen, lastAdded,
+        orders, placeOrder, startCheckout: notInDemo, payAgain: notInDemo, findOrder: notInDemo,
+        setOrderStatus, refreshOrders: () => {},
+        isAdmin, mustChangePassword: false,
+        // Any password works in the demo.
+        signIn: () => { setAdmin(true); return Promise.resolve({ mustChangePassword: false }); },
+        changePassword: () => Promise.resolve(),
+        signOut: () => setAdmin(false),
+        signedOutNote: "",
+        resetDemo,
+        status: ALWAYS_READY, loadError: "", retryLoad: () => {}, reloadCatalogue: () => {},
       }}
     >
       {children}
     </Ctx.Provider>
   );
 }
+
+/** Chosen at build time: the API when VITE_API_URL is set, else the localStorage demo. */
+export const StoreProvider = API_MODE ? ApiStoreProvider : DemoStoreProvider;
 
 export function useStore() {
   const s = useContext(Ctx);

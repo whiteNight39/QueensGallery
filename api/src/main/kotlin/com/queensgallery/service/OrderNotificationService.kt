@@ -37,7 +37,7 @@ class OrderNotificationService(
                     mailUtil.sendEmail(owner, alert.html, alert.subject)
                 }
             } catch (e: Exception) {
-                logger.error { "Order emails for ${order.orderRef} failed: ${e.javaClass.simpleName}: ${e.message}" }
+                logger.error { "Order emails for ${order.orderRef} failed: ${e.javaClass.simpleName}" } // no message: it can repeat an address
             }
         }
     }

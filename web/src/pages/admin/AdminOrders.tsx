@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { API_MODE } from "../../api/config";
+import { messageOf } from "../../api/http";
 import type { Order, OrderStatus } from "../../data";
 import { dateTime, longDate, naira, paystackFee } from "../../format";
 import { mapsLink } from "../../geo";
@@ -10,9 +12,14 @@ import { Skel } from "../../components/Skel";
 import { Price } from "../../components/Price";
 import { CardNote } from "../../components/CardNote";
 
-const FILTERS: (OrderStatus | "All")[] = ["All", "Paid", "Out for delivery", "Ready for pickup", "Delivered", "Collected", "Cancelled"];
+// With the API, orders placed but not yet paid exist too: they get the last tab and the muted pill, and are left out of the takings.
+const FILTERS: (OrderStatus | "All")[] = [
+  "All", "Paid", "Out for delivery", "Ready for pickup", "Delivered", "Collected", "Cancelled",
+  ...(API_MODE ? (["Awaiting payment"] as const) : []),
+];
 const OPEN: OrderStatus[] = ["Paid", "Out for delivery", "Ready for pickup"];
 const PILLS: Record<OrderStatus, string> = {
+  "Awaiting payment": "pill pill--off",
   Paid: "pill pill--paid",
   "Out for delivery": "pill pill--out",
   "Ready for pickup": "pill pill--ready",
@@ -34,12 +41,20 @@ const SKEL_WIDTHS = [
 const STAT_LABELS = ["Orders", "Still to do", "Takings", "After Paystack fees (est.)"];
 
 export function AdminOrders() {
-  const { orders } = useStore();
+  const { orders, refreshOrders } = useStore();
   const navigate = useNavigate();
-  const ready = useReady();
+  const ready = useReady("admin");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
 
-  const live = orders.filter((o) => o.status !== "Cancelled");
+  // With the API: fetch the list again when she opens the page or comes back to it (new orders during the rush).
+  useEffect(() => {
+    refreshOrders();
+    const back = () => document.visibilityState === "visible" && refreshOrders();
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, []); // not refreshOrders: it is a new function each render, and once on arrival is what's wanted
+
+  const live = orders.filter((o) => o.status !== "Cancelled" && o.status !== "Awaiting payment");
   const takings = live.reduce((s, o) => s + o.total, 0);
   const fees = live.reduce((s, o) => s + paystackFee(o.total), 0);
   const shown = filter === "All" ? orders : orders.filter((o) => o.status === filter);
@@ -176,8 +191,22 @@ const riderMessage = (o: Order) =>
 export function AdminOrderDetail() {
   const { ref } = useParams();
   const { orders, setOrderStatus } = useStore();
-  const ready = useReady();
+  const ready = useReady("admin");
   const o = orders.find((x) => x.ref === ref);
+  // With the API a status change is a round trip: one at a time, and its refusal shown (e.g. the order changed meanwhile).
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState("");
+  const move = async (to: OrderStatus) => {
+    if (!o || moving) return;
+    setMoving(true);
+    setMoveError("");
+    try {
+      await setOrderStatus(o.ref, to);
+    } catch (e) {
+      setMoveError(messageOf(e));
+    }
+    setMoving(false);
+  };
 
   if (!ready) {
     return (
@@ -215,11 +244,15 @@ export function AdminOrderDetail() {
         <h1>{o.ref} <span className={statusClass(o.status)}>{o.status}</span></h1>
         <div className="btnrow">
           {o.status === "Paid" && (
-            <button className="btn btn--ghost btn--sm" onClick={() => confirm("Cancel this order? Refund the customer from Paystack.") && setOrderStatus(o.ref, "Cancelled")}>Cancel order</button>
+            <button className="btn btn--ghost btn--sm" disabled={moving} onClick={() => confirm("Cancel this order? Refund the customer from Paystack.") && move("Cancelled")}>Cancel order</button>
           )}
-          {next && <button className="btn btn--primary btn--sm" onClick={() => setOrderStatus(o.ref, next.to)}>{next.label}</button>}
+          {o.status === "Awaiting payment" && (
+            <button className="btn btn--ghost btn--sm" disabled={moving} onClick={() => confirm("Cancel this unpaid order? If a payment for it arrives later, refund it from Paystack.") && move("Cancelled")}>Cancel order</button>
+          )}
+          {next && <button className="btn btn--primary btn--sm" disabled={moving} aria-busy={moving || undefined} onClick={() => move(next.to)}>{next.label}</button>}
         </div>
       </div>
+      {moveError && <p className="panel settings-error" role="alert">{moveError}</p>}
 
       <div className="detail">
         <section className="panel">
@@ -229,7 +262,7 @@ export function AdminOrderDetail() {
           ))}
           <div className="row"><span>Subtotal</span><span className="num">{naira(o.subtotal)}</span></div>
           <div className="row"><span>Delivery</span><span className="num">{o.deliveryFee ? naira(o.deliveryFee) : "Free"}</span></div>
-          <div className="row row--total"><span>Paid</span><span className="num">{naira(o.total)}</span></div>
+          <div className="row row--total"><span>{o.status === "Awaiting payment" ? "To pay" : "Paid"}</span><span className="num">{naira(o.total)}</span></div>
           <div className="row small muted"><span>Paystack fee (est.)</span><span className="num">&minus;{naira(fee)}</span></div>
           <div className="row"><span>You receive</span><b className="num">{naira(o.total - fee)}</b></div>
         </section>

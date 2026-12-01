@@ -1,6 +1,8 @@
 package com.queensgallery
 
+import com.queensgallery.exception.ApiErrorException
 import com.queensgallery.exception.BadRequestException
+import com.queensgallery.exception.UnableToLocateRecordException
 import com.queensgallery.model.entity.DeliveryBand
 import com.queensgallery.model.entity.Order
 import com.queensgallery.model.entity.OrderItem
@@ -10,6 +12,7 @@ import com.queensgallery.model.entity.Setting
 import com.queensgallery.model.request.OrderCreateRequest
 import com.queensgallery.model.request.OrderItemRequest
 import com.queensgallery.model.request.OrderUpdateRequest
+import com.queensgallery.model.response.OrderPaymentResponse
 import com.queensgallery.model.response.OrderResponse
 import com.queensgallery.repository.database.OrderRepository
 import com.queensgallery.repository.database.ProductRepository
@@ -17,13 +20,22 @@ import com.queensgallery.repository.database.SettingRepository
 import com.queensgallery.service.PaymentService
 import com.queensgallery.service.OrderService
 import com.queensgallery.support.Fixture
+import com.queensgallery.utility.constant.GSON
 import com.queensgallery.utility.constant.OrderStatus
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.ArgumentMatchers.anyList
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Mockito.doReturn
+import org.mockito.Mockito.never
+import org.mockito.Mockito.times
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import java.math.BigDecimal
 import java.time.Clock
@@ -119,6 +131,83 @@ class OrderServiceTest {
         f.service.read("QG-12345", null, isOwner = true)
         assertThrows(com.queensgallery.exception.UnableToLocateRecordException::class.java) { f.service.read("QG-12345", "other@example.com", isOwner = false) }
         assertThrows(com.queensgallery.exception.UnableToLocateRecordException::class.java) { f.service.read("QG-12345", null, isOwner = false) }
+    }
+
+    private val unpaid = Order(
+        orderId = 1, orderRef = "QG-12345", orderCustomerName = "Kemi Ade", orderCustomerEmail = "kemi@example.com",
+        orderCustomerPhone = "+2348031234567", orderAddress = "Blue gate after the mosque", orderStatus = OrderStatus.AWAITING_PAYMENT,
+    )
+
+    private fun payFixture(): Fixture<OrderService> {
+        val f = Fixture(OrderService::class.java, real = listOf(clock))
+        `when`(f.dependency(OrderRepository::class.java).readByRef("QG-12345")).thenReturn(unpaid)
+        `when`(f.dependency(PaymentService::class.java).start(any() ?: Order())).thenReturn("https://checkout.paystack.com/xyz")
+        return f
+    }
+
+    @Test
+    fun `order pay refuses a wrong or missing contact exactly like an unknown ref, and starts no payment`() {
+        val f = payFixture()
+        val unknown = assertThrows(UnableToLocateRecordException::class.java) { f.service.pay("QG-99999", "kemi@example.com", isOwner = false) }
+        for (contact in listOf("other@example.com", "0803 000 0000", "", null)) {
+            val refused = assertThrows(UnableToLocateRecordException::class.java) { f.service.pay("QG-12345", contact, isOwner = false) }
+            assertEquals(unknown.message, refused.message)
+        }
+        verify(f.dependency(PaymentService::class.java), never()).start(any() ?: Order())
+    }
+
+    @Test
+    fun `order pay accepts the order's email or phone in any form, and the owner without one`() {
+        val f = payFixture()
+        for (contact in listOf(" KEMI@example.com ", "0803 123 4567", "+234 803 123 4567")) {
+            assertEquals("00", f.service.pay("QG-12345", contact, isOwner = false).responseCode)
+        }
+        assertEquals("00", f.service.pay(" QG-12345 ", null, isOwner = true).responseCode)
+        verify(f.dependency(PaymentService::class.java), times(4)).start(unpaid)
+    }
+
+    @Test
+    fun `order pay returns only the ref and Paystack's page, never the buyer's details`() {
+        val response = payFixture().service.pay("QG-12345", "kemi@example.com", isOwner = false)
+
+        assertEquals(OrderPaymentResponse(ref = "QG-12345", paymentUrl = "https://checkout.paystack.com/xyz"), response.data)
+        val json = GSON.toJson(response.data)
+        for (secret in listOf("Kemi", "kemi@example.com", "2348031234567", "Blue gate")) assertFalse(json.contains(secret), json)
+    }
+
+    @Test
+    fun `order pay on a paid order says so once the contact matches`() {
+        val f = payFixture()
+        `when`(f.dependency(OrderRepository::class.java).readByRef("QG-12345")).thenReturn(unpaid.copy(orderStatus = OrderStatus.PAID))
+        assertThrows(BadRequestException::class.java) { f.service.pay("QG-12345", "kemi@example.com", isOwner = false) }
+        assertThrows(UnableToLocateRecordException::class.java) { f.service.pay("QG-12345", "other@example.com", isOwner = false) }
+        verify(f.dependency(PaymentService::class.java), never()).start(any() ?: Order())
+    }
+
+    @Test
+    fun `create still returns the order and its ref when Paystack won't start, and places it only once`() {
+        val f = fixture()
+        val orders = f.dependency(OrderRepository::class.java)
+        `when`(f.dependency(PaymentService::class.java).start(any() ?: Order()))
+            .thenThrow(ApiErrorException("We couldn't start the payment. Please try again."))
+
+        val response = f.service.create(request)
+        val data = response.data as OrderResponse
+
+        assertEquals("00", response.responseCode)
+        assertTrue(data.ref!!.matches(Regex("QG-\\d{5}")))
+        assertEquals(OrderStatus.AWAITING_PAYMENT, data.status)
+        assertNull(data.paymentUrl)
+        assertEquals(BigDecimal(23500), data.total)
+        verify(orders, times(1)).create(any() ?: Order(), anyList())
+        verify(orders, never()).updateStatus(anyInt(), anyString(), anyString())
+
+        // The buyer then pays that same order with its ref and their email: no second order.
+        `when`(orders.readByRef(data.ref)).thenReturn(unpaid.copy(orderRef = data.ref))
+        doReturn("https://checkout.paystack.com/retry").`when`(f.dependency(PaymentService::class.java)).start(any() ?: Order())
+        val retry = f.service.pay(data.ref, "kemi@example.com", isOwner = false).data as OrderPaymentResponse
+        assertEquals("https://checkout.paystack.com/retry", retry.paymentUrl)
+        verify(orders, times(1)).create(any() ?: Order(), anyList())
     }
 
     @Test

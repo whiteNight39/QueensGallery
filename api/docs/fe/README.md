@@ -84,7 +84,7 @@ To show a photo at a sensible size, add a transformation after `/upload/`, e.g. 
   "items": [{ "productId": 100, "productOptionId": 100, "quantity": 2 }] }
 ```
 → the order, with:
-- **`paymentUrl`: send the buyer there to pay** (Paystack's page: card, transfer, USSD, OPay);
+- **`paymentUrl`: send the buyer there to pay** (Paystack's page: card, transfer, USSD, OPay). It is **`null` when Paystack wouldn't start the payment**: the order is placed all the same (code `00`), so keep its `ref` and offer "Try paying again" through `order/pay`. Don't call `order/create` again: that places a second order;
 - `status: "AWAITING_PAYMENT"` and its `ref` (`QG-12345`);
 - `subtotal`, `deliveryFee`, `distanceKm` and `total`;
 - `items[]`, each with `name`, `optionLabel`, `price`, `quantity` and `lineTotal`.
@@ -106,7 +106,12 @@ Rules:
 - If it's still `AWAITING_PAYMENT`, the message says the payment hasn't arrived. Offer "Try paying again" (`order/pay`), or poll a few times: Paystack's webhook may confirm it a moment later.
 - `25`: unknown reference.
 
-**`POST order/pay`** (public): `{ "orderRef": "QG-12345" }` → the order with a fresh `paymentUrl`, for a buyer who closed Paystack's page. `106`: the order is already paid or cancelled.
+**`POST order/pay`** (public): `{ "orderRef": "QG-12345", "contact": "kemi@example.com" }` → `{ "ref": "QG-12345", "paymentUrl": "https://checkout.paystack.com/…" }`, a fresh Paystack page for an order still awaiting payment (the buyer closed Paystack's page, or `order/create` came back with `paymentUrl: null`).
+- `contact` is the email or phone the order was placed with (`0803…` or `+234…` both work), as for `GET order/{ref}`. The owner's token needs none.
+- Only the ref and the page come back, never the order's details: read those with `GET order/{ref}`.
+- `25`: not found, or the contact is missing or doesn't match (same message, so refs can't be probed).
+- `106`: the order is already paid or cancelled (only once the contact matches).
+- `22`: Paystack wouldn't start the payment this time either; it can be tried again.
 
 **`GET order/{ref}?contact=kemi@example.com`** → the order. The public must give the email or phone it was placed with (`0803…` or `+234…` both work); the owner's token needs none. `25`: not found, or the contact doesn't match (same message, so refs can't be probed).
 

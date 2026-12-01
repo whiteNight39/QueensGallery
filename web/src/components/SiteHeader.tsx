@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { API_MODE } from "../api/config";
 import { useCartDetails, useStore } from "../store";
 import { calm } from "../fx";
 import { longDate, ordersClosed } from "../format";
@@ -11,6 +12,7 @@ import { ContactLines } from "./Contact";
 import { ModeButton } from "./ModeButton";
 
 export function DemoBanner() {
+  if (API_MODE) return null; // the real shop takes real payments
   return (
     <div className="demo-banner">
       Demo preview: no real payments are taken. <Link to="/admin">See the shop owner's side</Link>

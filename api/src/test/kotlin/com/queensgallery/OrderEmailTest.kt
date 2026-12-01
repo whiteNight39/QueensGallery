@@ -53,6 +53,13 @@ class OrderEmailTest {
     }
 
     @Test
+    fun `the owner alert subject has a real naira sign, not the HTML entity`() {
+        val subject = OrderEmails.ownerAlert(order, items).subject
+        assertTrue(subject.contains("₦23,500"), subject)
+        assertFalse(subject.contains("&#"), subject)
+    }
+
+    @Test
     fun `a pickup email gives the pickup address`() {
         val email = OrderEmails.buyerConfirmation(order.copy(orderFulfilment = "PICKUP", orderIsGift = false, orderRecipientName = null), items, setting)
         assertTrue(email.html.contains("Pickup from"))
