@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_MODE } from "../api/config";
 import { isApiError, messageOf } from "../api/http";
-import { clearDraft, DRAFT_KEY, loadPlaced, rememberPending, savePlaced } from "../checkoutMemory";
+import { clearDraft, DRAFT_KEY, loadPlaced, pendingContact, rememberPending, savePlaced } from "../checkoutMemory";
 import { LockIcon, Tick } from "../components/Brand";
 import { CardNote } from "../components/CardNote";
 import { WhatsAppUs } from "../components/Contact";
@@ -211,29 +211,49 @@ export function Checkout() {
       setPaying(true);
       return;
     }
+    // Back from Paystack (or from the price check, or Paystack didn't open) with nothing changed: pay the same order.
+    if (reuse) return payPlaced(reuse);
     submitting.current = true;
     setPlacing(true);
     setFormError("");
     try {
-      if (reuse) {
-        // Back from Paystack (or from the price check) with nothing changed: pay the same order, don't make another.
-        window.location.assign(await payAgain(reuse.order.ref)); // the button stays busy while the browser leaves
-        return;
-      }
       const result = await startCheckout(draft);
       rememberPending(result.order.ref, draft.email);
       setPlaced({ ...result, key });
-      if (result.order.total === total) {
+      if (result.paymentUrl === null) {
+        // Placed, but Paystack didn't start. The order is kept: Pay again (nothing changed) pays it through order/pay.
+        setFormError(`Your order ${result.order.ref} is placed, but Paystack didn't open. Press Pay to try again: it won't place a second order.`);
+        if (result.order.total !== total) reloadCatalogue();
+      } else if (result.order.total === total) {
         window.location.assign(result.paymentUrl);
         return;
+      } else {
+        // The server's total differs from what this page showed (a price or a fee changed): show its numbers first.
+        setPaying(true);
+        reloadCatalogue();
       }
-      // The server's total differs from what this page showed (a price or a fee changed): show its numbers first.
-      setPaying(true);
-      reloadCatalogue();
     } catch (e) {
+      setFormError(messageOf(e));
+    }
+    submitting.current = false;
+    setPlacing(false);
+  };
+
+  // API mode: a fresh Paystack page for the order this tab already placed (order/pay), never a second order. It sends
+  // the email the buyer placed it with, which order/pay needs because refs are guessable.
+  const payPlaced = async (p: PlacedOrder) => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setPlacing(true);
+    setFormError("");
+    try {
+      window.location.assign(await payAgain(p.order.ref, pendingContact(p.order.ref) || p.order.customer.email)); // stays busy while the browser leaves
+      return;
+    } catch (e) {
+      setPaying(false);
       // order/pay refuses an order that is already paid or cancelled: the confirmation page says which.
-      if (reuse && isApiError(e) && e.code === "106") {
-        navigate(`/order/${reuse.order.ref}`);
+      if (isApiError(e) && e.code === "106") {
+        navigate(`/order/${p.order.ref}`);
         return;
       }
       setFormError(messageOf(e));
@@ -493,7 +513,15 @@ export function Checkout() {
             </p>
             <div className="modal__actions">
               <button className="btn btn--ghost" onClick={() => setPaying(false)}>Back</button>
-              <a className="btn btn--primary" href={placed.paymentUrl}>Pay with Paystack</a>
+              {placed.paymentUrl ? (
+                <a className="btn btn--primary" href={placed.paymentUrl}>Pay with Paystack</a>
+              ) : (
+                // Paystack didn't start when this order was placed: ask for a fresh page for the same order.
+                <button className={"btn btn--primary" + (placing ? " is-busy" : "")} disabled={placing} onClick={() => void payPlaced(placed)}>
+                  <span className="btn__rest">Pay with Paystack</span>
+                  {placing && <span className="btn__busy"><i className="spin" />Taking you to Paystack…</span>}
+                </button>
+              )}
             </div>
           </div>
         </div>

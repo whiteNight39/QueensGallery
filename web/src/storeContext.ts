@@ -14,10 +14,13 @@ export interface CartLine {
 /** "idle" = nothing to load (no owner signed in). Screens wait for "ready" through useReady(). */
 export type LoadState = "idle" | "loading" | "ready" | "error";
 
-/** An order just created through the API, and Paystack's page to pay it on. */
+/**
+ * An order just created through the API, and Paystack's page to pay it on: null when Paystack didn't start, in which
+ * case the order is placed all the same and is paid through payAgain.
+ */
 export interface PlacedOrder {
   order: Order;
-  paymentUrl: string;
+  paymentUrl: string | null;
 }
 
 /** An order looked up by the confirmation page, with the API's message (e.g. "We haven't received this payment yet."). */
@@ -47,8 +50,8 @@ export interface Store {
   placeOrder: (o: Omit<Order, "ref" | "createdAt" | "status">) => Order;
   /** API only: creates the order (the server prices it) and starts its Paystack payment. */
   startCheckout: (d: CheckoutDraft) => Promise<PlacedOrder>;
-  /** API only: a fresh Paystack page for an order still awaiting payment. */
-  payAgain: (ref: string) => Promise<string>;
+  /** API only: a fresh Paystack page for an order still awaiting payment. `contact` is the order's email or phone. */
+  payAgain: (ref: string, contact: string | undefined) => Promise<string>;
   /** API only: the confirmation page's lookup. With Paystack's `reference` it verifies the payment first. */
   findOrder: (ref: string, by: { reference?: string; contact?: string }) => Promise<FoundOrder>;
   setOrderStatus: (ref: string, status: OrderStatus) => Promise<void>;

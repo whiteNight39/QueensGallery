@@ -1,6 +1,6 @@
 import { ApiError, call, fetchWithTimeout } from "./http";
 import type {
-  ApiAdmin, ApiLoginResponse, ApiOrder, ApiOrderCreateRequest, ApiOrderUpdateRequest, ApiProduct,
+  ApiAdmin, ApiLoginResponse, ApiOrder, ApiOrderCreateRequest, ApiOrderPayment, ApiOrderUpdateRequest, ApiProduct,
   ApiProductCreateRequest, ApiProductUpdateRequest, ApiSetting, ApiSettingUpdateRequest, ApiUploadSignature,
 } from "./types";
 
@@ -32,7 +32,9 @@ export const updateSetting = (token: string, body: ApiSettingUpdateRequest) => c
 // ---- Orders ----
 // Creating an order also starts the Paystack payment on the server, so give it longer.
 export const createOrder = (body: ApiOrderCreateRequest) => call<ApiOrder>("order/create", { body, timeoutMs: 30000 });
-export const payOrder = (orderRef: string) => call<ApiOrder>("order/pay", { body: { orderRef }, timeoutMs: 30000 });
+// Refs are guessable, so paying again needs the order's email or phone too (the owner's token needs none).
+export const payOrder = (orderRef: string, contact?: string, token?: Token) =>
+  call<ApiOrderPayment>("order/pay", { body: { orderRef, contact }, token, timeoutMs: 30000 });
 export const verifyOrder = (reference: string) => call<ApiOrder>("order/verify", { body: { reference }, timeoutMs: 30000 });
 export const readOrder = (ref: string, contact?: string, token?: Token) =>
   call<ApiOrder>(`order/${encodeURIComponent(ref)}`, { query: { contact }, token });

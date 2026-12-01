@@ -259,14 +259,14 @@ export function ApiStoreProvider({ children }: { children: ReactNode }) {
       throw new ApiError("106", "Something in your cart is no longer available. Please check your cart.");
     }
     const o = await createOrder(body);
-    if (!o.paymentUrl || !/^https:\/\//.test(o.paymentUrl)) {
-      throw new ApiError("22", "We couldn't start the payment. Please try again.");
-    }
-    return { order: toOrder(o, productsRef.current), paymentUrl: o.paymentUrl };
+    // The order is placed even when Paystack didn't start (paymentUrl null): the checkout keeps its ref and pays it
+    // through payAgain, never by placing another.
+    const paymentUrl = o.paymentUrl && /^https:\/\//.test(o.paymentUrl) ? o.paymentUrl : null;
+    return { order: toOrder(o, productsRef.current), paymentUrl };
   };
 
-  const payAgain: Store["payAgain"] = async (ref) => {
-    const o = await payOrder(ref);
+  const payAgain: Store["payAgain"] = async (ref, contact) => {
+    const o = await payOrder(ref, contact, sessionRef.current?.token);
     if (!o.paymentUrl || !/^https:\/\//.test(o.paymentUrl)) throw new ApiError("22", "We couldn't start the payment. Please try again.");
     return o.paymentUrl;
   };

@@ -286,8 +286,11 @@ function ApiConfirmation() {
     if (paying) return;
     setPaying(true);
     setPayError("");
+    // order/pay needs the order's email or phone: the email of the order this page found (it was found with the
+    // contact, Paystack's reference or the owner's token), else the contact it was looked up with.
+    const orderEmail = lookup.kind === "found" ? lookup.order.customer.email : "";
     try {
-      window.location.assign(await payAgain(ref)); // stays busy while the browser leaves for Paystack
+      window.location.assign(await payAgain(ref, orderEmail || contact || undefined)); // stays busy while the browser leaves for Paystack
     } catch (e) {
       setPayError(messageOf(e));
       setPaying(false);

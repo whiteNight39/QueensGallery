@@ -162,7 +162,16 @@ export interface ApiOrder {
   paidAt: string | null;
   createdAt: string | null;
   items: ApiOrderItem[];
-  /** Only when a payment was just started (order/create, order/pay): send the buyer here. */
+  /**
+   * order/create: Paystack's page, send the buyer here. null when Paystack wouldn't start the payment: the order is
+   * placed all the same, so keep its ref and pay it through order/pay. Absent elsewhere.
+   */
+  paymentUrl: string | null;
+}
+
+/** order/pay: only the ref and a fresh Paystack page, never the order's details. */
+export interface ApiOrderPayment {
+  ref: string | null;
   paymentUrl: string | null;
 }
 

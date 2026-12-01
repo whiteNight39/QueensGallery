@@ -48,7 +48,8 @@ A GET is tried once more after a network failure; a POST never is. `107` (and `1
 
 1. `POST order/create` with ids and quantities only, never a price or a total. The button (and the phone's pay bar) shows "Taking you to Paystack…" and ignores further presses until the call ends.
 2. The server prices the order and starts its Paystack payment. If its total matches what the page showed, the browser goes straight to the `paymentUrl` (Paystack's page shows the amount again). If it differs (a price or a fee changed), a dialog shows the server's subtotal, delivery fee and total before going on, and the catalogue is refetched.
-3. The placed order is saved in `sessionStorage` with a fingerprint of the form and cart. Pressing Pay again with nothing changed, including after coming back from Paystack or reloading the page, pays that same order through `POST order/pay` instead of placing another. If it has been paid or cancelled meanwhile, the page moves to its confirmation.
+   - If Paystack wouldn't start, the order is placed all the same (`paymentUrl: null`). The page keeps it and says under the total, where checkout errors already show, "Your order QG-… is placed, but Paystack didn't open. Press Pay to try again: it won't place a second order."
+3. The placed order is saved in `sessionStorage` with a fingerprint of the form and cart. Pressing Pay again with nothing changed, including after coming back from Paystack, after Paystack didn't open, or after reloading the page, pays that same order through `POST order/pay` (with the email it was placed with) instead of placing another. If it has been paid or cancelled meanwhile, the page moves to its confirmation.
 
 **Payment and confirmation.** Paystack sends the buyer to `/#/order/{ref}` with `?trxref=…&reference=…` added. The page reads the reference from inside the hash or before it, whichever way Paystack joins them, and calls `POST order/verify`. The server asks Paystack and marks the order paid only for the exact total. While the order is still awaiting payment, the page asks again every 3 seconds, 4 times, in case the webhook is a moment behind.
 
@@ -57,7 +58,7 @@ Without a reference (a reload, or the link opened later), it reads `GET order/{r
 | State | What shows |
 | --- | --- |
 | Paid, or any later status | The existing receipt. The cart and the checkout draft are cleared, but only for the order this tab placed or just paid. |
-| Awaiting payment | A plain page: the amount, "Try paying again" (`order/pay`), "Check again", and WhatsApp. This also covers a failed or abandoned payment: the API doesn't say which (gap 6). |
+| Awaiting payment | A plain page: the amount, "Try paying again" (`order/pay`, with the order's email), "Check again", and WhatsApp. This also covers a failed or abandoned payment: the API doesn't say which (gap 6). |
 | Cancelled | A plain page saying so, with WhatsApp for a refund. |
 | Not found | The "Find your order" form. |
 | Network error | "We couldn't load your order" with "Try again". |
@@ -164,6 +165,8 @@ Run with the API on `localhost:8080` (`dev`) and the web on `localhost:5173` in 
    - The out-of-range, date and closed checks.
    - Pay pressed twice quickly, and the phone's pay bar, place one order only.
    - A changed price shows the server-total dialog: change a price in the admin while a cart is open, then pay.
+   - Paystack refusing to start (e.g. a wrong `paystack.dev.secretKey`, then put it back): the order is placed, the page says Paystack didn't open, and Pay again opens Paystack for that same ref. The admin shows one unpaid order, not two.
+   - `order/pay` with someone else's ref: from the browser console, a wrong `contact` answers `25`, exactly like a wrong ref, and the right one returns only `ref` and `paymentUrl`.
 4. **Paystack test payment.** Pay with Paystack's test card. Paystack returns to `/#/order/QG-…?…reference=…`, and the page shows the receipt.
    - Also try: a declined test card; and closing Paystack's page and pressing the browser's back button, then Pay again (it must reuse the same order, not place a second).
    - Then reload the checkout page and pay again (still the same order).
