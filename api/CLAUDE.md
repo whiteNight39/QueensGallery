@@ -51,7 +51,7 @@ This started from the Qucoon base template, which is a guide to how our code loo
 ## Request pipeline
 
 1. `StageEnforcementFilter`: routes are `/{stage}/…`; a wrong stage gets a 404. Unstaged routes (e.g. `/webhook/…` for Paystack) must be in `EXCLUDED_PATHS`.
-2. `RequestResponseLoggingFilter`: logs + `qg_audit_log`, redacted via `LogRedactor`. Add any new secret field names to `SensitiveDetails.SENSITIVE_PARAMETERS`.
+2. `RequestResponseLoggingFilter`: logs + `qg_audit_log`, redacted via `LogRedactor`. Add any new secret field names to `SensitiveDetails.SENSITIVE_PARAMETERS`. A buyer's personal details (name, phones, email, address, pin, card message, notes) are masked there too; the order ref, items and totals stay visible so a request can be traced. A new field holding personal details goes on that list.
 
 **Owner sign-in** (`AdminAuthService`, `/{stage}/admin/login|logout|me|password`): email + password → a random 32-byte session token, sent as `Authorization: Bearer <token>`. Only its SHA-256 is stored, in `qg_admin_session` (one row per device, 30 days). 5 wrong passwords lock the account for 15 minutes (`qg_admin_auth.adminauthlockeduntil`); unknown email and wrong password get the same message. `security/OwnerAuthInterceptor` reads the token on every route and puts `CurrentAdmin` on the request; routes marked `@OwnerOnly` refuse without it (107), and while the temporary password is unchanged only `@OwnerOnly(allowTemporaryPassword = true)` routes work. Changing the password ends her other sessions. Owner-only: product create/update, order list/update, setting update. Public routes use `CurrentAdmin` too: the product list hides hidden products from the public, and `GET order/{ref}` (`?contact=`) and `POST order/pay` (`contact` in the body) need the order's email or phone unless the owner asks.
 
@@ -93,7 +93,7 @@ Rules that matter:
   | `IncorrectPasswordException` | 86 |
   | `ApiErrorException`, `SuspectedMalfunction`, unhandled | 22 |
   | `RecordAlreadyExistException` | 117 |
-- **Logging:** `private val logger = KotlinLogging.logger {}`. No `println`. Never log passwords or tokens.
+- **Logging:** `private val logger = KotlinLogging.logger {}`. No `println`. Never log passwords, tokens or a buyer's personal details (an email address included: `MailUtil` logs the subject only, and mail errors log the exception class, not its message, which often repeats the address).
 - **API clients** go through `ApiUtil`, which logs bodies with `LogRedactor`.
 - Passwords are hashed with `bcryptHash()`.
 - Business time zone: Africa/Lagos (WAT).

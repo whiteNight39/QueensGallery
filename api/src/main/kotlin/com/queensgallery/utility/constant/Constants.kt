@@ -19,6 +19,10 @@ object SensitiveDetails {
         "challengeToken", "resetToken", "deviceToken", "verificationToken", "pushId",
         "authorization_code", "authorizationCode", "signature",
         "contact", // order/pay: the buyer's email or phone, given to prove the order is theirs
+        // A buyer's personal details (order create, order responses, the owner's order list). The ref, items and
+        // totals stay visible so a request can still be traced.
+        "customerName", "customerPhone", "customerEmail", "recipientName", "recipientPhone",
+        "address", "latitude", "longitude", "cardMessage", "notes",
         "ledgerBalance", "availableBalance", "withdrawableBalance", "withdrawableAmount", "accountBalance",
         "balance", "balanceInNaira", "openingBalance", "maximumBalance", "maximumDeposit",
     )
