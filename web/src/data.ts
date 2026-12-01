@@ -3,19 +3,21 @@
 export type Art = "cake" | "hamper" | "basket";
 
 export interface ProductOption {
-  id: string;
+  id: string; // the size's code from the API ("loaf"), or a local id
+  apiId?: number; // the API's productOptionId; unset in the demo and for a size not saved yet
   label: string;
   price: number;
 }
 
 export interface Product {
-  id: string;
+  id: string; // the product's code from the API ("christmas-cake"), or a local id
+  apiId?: number; // the API's productId; unset in the demo and for a product not saved yet
   name: string;
   category: "Cakes" | "Hampers";
   blurb: string;
   options: ProductOption[];
   contents?: string[];
-  image?: string; // data URL uploaded from the admin; none yet
+  image?: string; // the demo: a data URL uploaded from the admin. With the API: the Cloudinary https URL
   art: Art;
   visible: boolean;
 }
@@ -132,7 +134,8 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
 };
 
 // Delivery orders: Paid → Out for delivery → Delivered. Pickup orders: Paid → Ready for pickup → Collected.
-export type OrderStatus = "Paid" | "Out for delivery" | "Delivered" | "Ready for pickup" | "Collected" | "Cancelled";
+// "Awaiting payment" exists only with the API: an order placed whose payment hasn't arrived (the demo never has one).
+export type OrderStatus = "Awaiting payment" | "Paid" | "Out for delivery" | "Delivered" | "Ready for pickup" | "Collected" | "Cancelled";
 
 export interface OrderItem {
   productId: string;
@@ -143,6 +146,7 @@ export interface OrderItem {
 }
 
 export interface Order {
+  id?: number; // the API's orderId (status changes need it); unset in the demo
   ref: string;
   createdAt: string;
   items: OrderItem[];
