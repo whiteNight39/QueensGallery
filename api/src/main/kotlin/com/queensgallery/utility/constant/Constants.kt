@@ -18,6 +18,7 @@ object SensitiveDetails {
         "sessionId", "authorization", "auth", "secret", "apiKey", "authenticationKey", "validationToken",
         "challengeToken", "resetToken", "deviceToken", "verificationToken", "pushId",
         "authorization_code", "authorizationCode", "signature",
+        "contact", // order/pay: the buyer's email or phone, given to prove the order is theirs
         "ledgerBalance", "availableBalance", "withdrawableBalance", "withdrawableAmount", "accountBalance",
         "balance", "balanceInNaira", "openingBalance", "maximumBalance", "maximumDeposit",
     )

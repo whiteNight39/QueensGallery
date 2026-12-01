@@ -112,15 +112,14 @@ The awaiting, cancelled and not-found pages are kept minimal on purpose: no desi
 
 ## API gaps
 
-Phase 1 changed nothing in `api/`. None of these blocks a feature; they are listed in order of importance.
+Phase 1 changed nothing in `api/`; gaps 1 and 2 were fixed afterwards on this branch. None of the rest blocks a feature; they are listed in order of importance.
 
-1. **`POST order/pay` exposes orders by their guessable ref.** It takes only `orderRef` (`QG-` + 5 digits) and returns the whole order: name, phone, email, address, recipient and card message. That bypasses the `?contact=` rule that protects `GET order/{ref}`, and anyone can also start a new payment attempt on someone else's unpaid order.
-   - **Need:** require `contact` (as `GET order/{ref}` does), or return only `paymentUrl`.
-   - **Website:** both callers already know the contact (the checkout's email, `pendingContact`), so adding it is a one-line change in `endpoints.ts` and `apiStore.tsx`.
-   - Fix before launch.
-2. **`POST order/create` loses the order when Paystack refuses to start.** The order is saved before `PaymentService.start`. If Paystack's initialize fails, the call answers `22` without the ref, the order stays "Awaiting payment", and pressing Pay again places a second order.
-   - **Need:** return the created order with `paymentUrl: null` (and a message), so the website can call `order/pay` for that ref.
-   - Until then the owner sees stray unpaid orders, which she can cancel.
+1. **Fixed: `POST order/pay` exposed orders by their guessable ref.** It took only `orderRef` (`QG-` + 5 digits) and returned the whole order: name, phone, email, address, recipient and card message. That bypassed the `?contact=` rule that protects `GET order/{ref}`, and anyone could also start a new payment attempt on someone else's unpaid order.
+   - **Now:** it needs `contact`, the order's email or phone, checked exactly as `GET order/{ref}` checks it (`OrderService.findForBuyer`; the owner's token needs none). A wrong or missing contact gets the same `25` as an unknown ref. It returns only `{ ref, paymentUrl }`. `contact` is masked in the logs.
+   - **Website:** sends the order's email (from the order the tab placed or the confirmation page found) and reads only `paymentUrl`.
+2. **Fixed: `POST order/create` lost the order when Paystack refused to start.** The order is saved before `PaymentService.start`. If Paystack's initialize failed, the call answered `22` without the ref, and pressing Pay again placed a second order.
+   - **Now:** create answers `00` with the order and `paymentUrl: null`. The order stays "Awaiting payment" (orders have no automatic expiry; the owner can cancel it).
+   - **Website:** keeps the ref as for any placed order and says Paystack didn't open; pressing Pay again (nothing changed) pays that same order through `order/pay`.
 3. **Timestamps have no time zone.** `createdAt`, `paidAt` and `expiresAt` arrive as Lagos wall-clock strings, e.g. `2026-12-01 10:00:00.123456` (the entities hold them as `String`). The website assumes `+01:00` (`lagosIso` in `map.ts`).
    - **Need:** ISO-8601 with an offset.
 4. **`isGift` naming is unconfirmed.** `OrderCreateRequest.isGift` and `OrderResponse.isGift` are Kotlin `is…` properties. jackson-module-kotlin should keep the name `isGift`, but some setups read and write `gift`. The website reads either on responses and sends `isGift`.

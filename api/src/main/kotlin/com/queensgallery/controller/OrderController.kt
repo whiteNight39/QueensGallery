@@ -30,10 +30,14 @@ class OrderController(private val orderService: OrderService) {
         return orderService.create(request)
     }
 
-    /** Pay again for an order still awaiting payment. Public. */
+    /** Pay again for an order still awaiting payment: the owner, or anyone who also gives the order's email or phone. */
     @PostMapping("/pay")
-    fun pay(@Valid @RequestBody request: OrderPayRequest, @PathVariable stage: String): BaseDataResponse {
-        return orderService.pay(request.orderRef)
+    fun pay(
+        @Valid @RequestBody request: OrderPayRequest,
+        @RequestAttribute(CurrentAdmin.ATTRIBUTE, required = false) admin: CurrentAdmin?,
+        @PathVariable stage: String,
+    ): BaseDataResponse {
+        return orderService.pay(request.orderRef, request.contact, isOwner = admin != null)
     }
 
     /** The confirmation page, with the reference Paystack adds to the callback URL. Public. */
