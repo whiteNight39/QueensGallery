@@ -77,7 +77,7 @@ Rules that matter:
 
 ## Still to build
 
-1. Connect the website (`../web`) to this API, after the design pass.
+1. Run the website against this API (phase 2 of `../docs/api-connect.md`, which also lists the API gaps found while connecting it, e.g. `order/pay` returning the whole order for a guessable ref).
 
 ## Code conventions
 

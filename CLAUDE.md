@@ -6,11 +6,11 @@ Online shop for **Queensgallery**, a friend's home bakery and cooking business. 
 
 | Folder | What |
 | --- | --- |
-| `web/` | Frontend: Vite + React 18 + TypeScript, `react-router-dom` with `HashRouter` (GitHub Pages has no SPA rewrites). Today it is a **UI-only demo**: no backend, state in `localStorage` (`src/store.tsx`), data in `src/data.ts`. It is meant to grow into the real frontend: replace the store's functions with API calls, keep the screens. |
-| `api/` | Kotlin / Spring Boot API from the Qucoon backend template (JDBI + raw SQL, Postgres, tables `qg_*`). Products, settings with delivery bands, guest checkout and orders, with server-side pricing. Paystack payments, owner sign-in, Brevo order emails, Cloudinary photo upload and the Docker setup for the brother's VPS (`api/docs/DEPLOYMENT.md`) are built. Not done yet: deploying it, and connecting the website to the API (after the design pass). Its own `api/CLAUDE.md` has the details; `api/docs/fe/README.md` lists every route. |
+| `web/` | Frontend: Vite + React 18 + TypeScript, `react-router-dom` with `HashRouter` (GitHub Pages has no SPA rewrites). It has **two modes, chosen at build time**: without `VITE_API_URL` it is the UI-only demo (state in `localStorage`, `src/store.tsx`; data in `src/data.ts`; what GitHub Pages runs); with `VITE_API_URL` (and `VITE_API_STAGE`, default `prod`) it is the real shop, reading and writing through the API (`src/apiStore.tsx`, client in `src/api/`). How it works, how to run both, the API gaps and the test checklist: `docs/api-connect.md`. |
+| `api/` | Kotlin / Spring Boot API from the Qucoon backend template (JDBI + raw SQL, Postgres, tables `qg_*`). Products, settings with delivery bands, guest checkout and orders, with server-side pricing. Paystack payments, owner sign-in, Brevo order emails, Cloudinary photo upload and the Docker setup for the brother's VPS (`api/docs/DEPLOYMENT.md`) are built. Not done yet: deploying it. The website's connection to it is written (branch `api-connect`, `docs/api-connect.md`) but not yet run end to end. Its own `api/CLAUDE.md` has the details; `api/docs/fe/README.md` lists every route. |
 | `.github/workflows/deploy-web.yml` | Builds `web/` and publishes it to GitHub Pages on every push to `main` that touches `web/`. |
 
-Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (type-checks, then `dist/`).
+Run the demo: `cd web && npm install && npm run dev`. Build: `npm run build` (type-checks, then `dist/`). For the real shop, put `VITE_API_URL` and `VITE_API_STAGE` in `web/.env.local` (keys in `web/.env.example`).
 
 ## The demo
 
