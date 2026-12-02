@@ -214,6 +214,7 @@
 .find__list > div { padding: 1rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
 .find__list dt { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mint); padding-top: 0.2rem; }
 .find__list a, .find .wa-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: inherit; font-weight: 700; }
+.find__handles { display: flex; flex-wrap: wrap; column-gap: 1.25rem; } /* two Instagram accounts side by side */
 
 /* entrance: small screens */
 @media (max-width: 899px) {

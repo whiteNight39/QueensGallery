@@ -98,11 +98,39 @@ export interface DeliveryBand {
   fee: number;
 }
 
+// A place we deliver to. byDistance (Ile-Ife) is priced by the bands from the shop pin; any other place pays `fee`.
+// A place with neither isn't offered at checkout yet (the owner hasn't set its fee).
+export interface DeliveryZone {
+  code: string; // "" for a place added on the admin page and not saved yet
+  name: string;
+  fee?: number;
+  byDistance: boolean;
+}
+
+export const zoneOffered = (z: DeliveryZone) => z.byDistance || typeof z.fee === "number";
+
+/** The places offered at checkout, by name, in the owner's order. */
+export const deliveryPlaces = (d: Pick<DeliverySettings, "zones">) => d.zones.filter(zoneOffered).map((z) => z.name);
+
+/** "Ile-Ife", "Ile-Ife and Lagos", "Ile-Ife, Lagos and Ibadan", or "Ile-Ife, Lagos and 7 more places". */
+export function placesPhrase(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length <= 3) return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more places`;
+}
+
+/** The cheapest flat fee among the offered places that aren't priced by distance, if any. */
+export const cheapestFlatFee = (d: Pick<DeliverySettings, "zones">) => {
+  const fees = d.zones.filter((z) => !z.byDistance && typeof z.fee === "number").map((z) => z.fee!);
+  return fees.length ? Math.min(...fees) : undefined;
+};
+
 // Everything here is editable on the admin's Delivery page.
 export interface DeliverySettings {
   shop: LatLng;
-  pickupAddress: string;
-  bands: DeliveryBand[]; // sorted by upToKm; beyond the last band = we don't deliver there
+  pickupAddress: string; // shown under "Find us"; checkout doesn't offer pickup (owner, 2 Dec 2026)
+  bands: DeliveryBand[]; // sorted by upToKm; prices the byDistance place(s); beyond the last band = outside them
+  zones: DeliveryZone[]; // in the owner's order
   noticeDays: number; // customers pick any delivery or pickup date at least this many days ahead (0 = today)
   deadline?: string; // last day to order; unset = always taking orders
   lastDate?: string; // last delivery or pickup day; unset = no limit
@@ -113,8 +141,12 @@ export interface DeliverySettings {
 export interface ShopContact {
   whatsapp?: string;
   phone?: string;
-  instagram?: string; // handle without @
+  instagram?: string; // one or more handles without @, comma-separated
+  tiktok?: string; // handle without @
 }
+
+/** The Instagram handles, in order. */
+export const instagramHandles = (c: ShopContact) => (c.instagram ?? "").split(/[,\s]+/).map((h) => h.replace(/^@/, "")).filter(Boolean);
 
 export const DEFAULT_DELIVERY: DeliverySettings = {
   // Her shop, from the owner's pin: 7°29'47.6"N 4°31'07.4"E (plus code FGW9+JC Ife).
@@ -127,10 +159,22 @@ export const DEFAULT_DELIVERY: DeliverySettings = {
     { upToKm: 10, fee: 2500 },
     { upToKm: 15, fee: 3500 },
   ],
+  // Her list of 29 Nov 2026. Fees come from her dispatch agent; until then only Ile-Ife is offered.
+  zones: [
+    { code: "ile-ife", name: "Ile-Ife", byDistance: true },
+    { code: "osun", name: "Osun State (outside Ile-Ife)", byDistance: false },
+    { code: "ibadan", name: "Ibadan", byDistance: false },
+    { code: "ogun", name: "Ogun State", byDistance: false },
+    { code: "lagos", name: "Lagos", byDistance: false },
+    { code: "akure", name: "Akure", byDistance: false },
+    { code: "ekiti", name: "Ekiti State", byDistance: false },
+    { code: "edo", name: "Edo State", byDistance: false },
+    { code: "delta", name: "Delta State", byDistance: false },
+  ],
   noticeDays: 1,
-  deadline: "2026-12-20",
+  deadline: "2027-01-05",
   // From her Christmas flier (29 Nov 2026); she takes calls on the WhatsApp number (confirmed 30 Nov 2026). She also has @queensgallery_dine (food) and a TikTok.
-  contact: { whatsapp: "+2348151645058", phone: "+2348151645058", instagram: "queensgallery_cake" },
+  contact: { whatsapp: "+2348151645058", phone: "+2348151645058", instagram: "queensgallery_cake, queensgallery_dine", tiktok: "queensgallery_dine" },
 };
 
 // Delivery orders: Paid → Out for delivery → Delivered. Pickup orders: Paid → Ready for pickup → Collected.
@@ -163,6 +207,7 @@ export interface Order {
   location?: LatLng; // the customer's pin
   distanceKm?: number;
   address?: string;
+  deliveryZone?: string; // the place's name, e.g. "Lagos"; unset on older orders
   date: string;
   notes?: string;
 }

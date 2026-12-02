@@ -4,6 +4,7 @@ import { API_MODE } from "../api/config";
 import { useCartDetails, useStore } from "../store";
 import { calm } from "../fx";
 import { longDate, ordersClosed } from "../format";
+import { deliveryPlaces, placesPhrase } from "../data";
 import { SHOW_STAND_IN_CREDIT } from "../photos";
 import { copy } from "../season";
 import { christmasCountdown, XMAS } from "../xmas";
@@ -23,6 +24,7 @@ export function DemoBanner() {
 /** The current exhibition: season line and delivery line. Not sticky. */
 export function SeasonBar() {
   const { delivery } = useStore();
+  const places = deliveryPlaces(delivery);
   const closed = ordersClosed(delivery.deadline);
   let first: ReactNode = null;
   if (closed) first = <>Orders closed on <strong>{longDate(delivery.deadline!)}</strong></>;
@@ -33,7 +35,7 @@ export function SeasonBar() {
       <div className="wrap season__in">
         {first && <span>{first}</span>}
         {countdown && <span className="season__count"><StarIcon />{countdown}</span>}
-        <span>Delivery across Ile-Ife, or free pickup</span>
+        {places.length > 0 && <span>{places.length === 1 ? `Delivery across ${places[0]}` : `We deliver to ${placesPhrase(places)}`}</span>}
       </div>
     </div>
   );

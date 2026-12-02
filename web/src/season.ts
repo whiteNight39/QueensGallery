@@ -19,7 +19,7 @@ const sizeWord = (n: number) => (n >= 2 && n <= 10 ? WORDS[n] : String(n));
 
 export const CHRISTMAS: SeasonCopy = {
   scriptTitle: "Christmas with Queensgallery",
-  lead: "Rich fruity Christmas cakes and generous hampers, baked to order in Ile-Ife and delivered to your door or theirs.",
+  lead: "Rich fruity Christmas cakes and generous hampers, baked with love to spread the Christmas spirit.",
   barPrefix: "Now showing: Christmas 2026. Orders close",
   cakes: {
     eyebrow: "The Christmas cake",

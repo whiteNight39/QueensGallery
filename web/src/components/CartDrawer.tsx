@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { feeRange, naira } from "../format";
+import { cheapestFlatFee } from "../data";
 import { useCartDetails, useStore } from "../store";
 import { Logomark } from "./Brand";
 import { Frame } from "./Frame";
@@ -75,7 +76,10 @@ export function CartDrawer() {
             </ul>
             <div className="drawer__foot">
               <div className="row"><span>Subtotal</span><b className="num">{naira(subtotal)}</b></div>
-              <p className="muted small">Delivery in Ife: {feeRange(delivery.bands.map((b) => b.fee))} by distance, added at checkout. Pickup is free.</p>
+              <p className="muted small">
+                Delivery is added at checkout: {feeRange(delivery.bands.map((b) => b.fee))} by distance in Ile-Ife
+                {cheapestFlatFee(delivery) !== undefined ? `, from ${naira(cheapestFlatFee(delivery)!)} to other cities and states` : ""}.
+              </p>
               <button
                 className="btn btn--primary btn--block"
                 onClick={() => { setCartOpen(false); navigate("/checkout"); }}

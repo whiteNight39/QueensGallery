@@ -28,8 +28,8 @@ const PILLS: Record<OrderStatus, string> = {
   Cancelled: "pill pill--off",
 };
 const statusClass = (s: OrderStatus) => PILLS[s];
-const where = (o: { fulfilment: string; distanceKm?: number }) =>
-  o.fulfilment === "delivery" ? `Delivery, ${o.distanceKm ?? "?"} km` : "Pickup";
+const where = (o: { fulfilment: string; distanceKm?: number; deliveryZone?: string }) =>
+  o.fulfilment === "delivery" ? `Delivery${o.deliveryZone ? ` to ${o.deliveryZone}` : ""}, ${o.distanceKm ?? "?"} km` : "Pickup";
 const itemSummary =(items: { name: string; optionLabel: string; qty: number }[]) =>
   items.map((i) => `${i.qty} × ${i.name}${i.optionLabel !== "Hamper" ? ` (${i.optionLabel})` : ""}`).join(", ");
 
@@ -181,7 +181,7 @@ const riderMessage = (o: Order) =>
     `Delivery ${o.ref}, ${longDate(o.date)}`,
     `To: ${o.isGift && o.recipient ? `${o.recipient.name}, ${displayPhone(o.recipient.phone)}` : `${o.customer.name}, ${displayPhone(o.customer.phone)}`}`,
     o.surprise ? `Surprise: call ${o.customer.name} on ${displayPhone(o.customer.phone)} first, not the recipient` : "",
-    `Address: ${o.address ?? ""}`,
+    `Address: ${[o.address, o.deliveryZone].filter(Boolean).join(", ")}`,
     o.notes ? `Note: ${o.notes}` : "",
     o.location ? `Pin: ${mapsLink(o.location)}` : "",
     `Items: ${itemSummary(o.items)}`,
@@ -271,7 +271,7 @@ export function AdminOrderDetail() {
           <h2>{o.fulfilment === "delivery" ? "Delivery" : "Pickup"}</h2>
           <dl className="facts">
             <dt>Date</dt><dd>{longDate(o.date)}</dd>
-            {o.fulfilment === "delivery" && (<><dt>Address</dt><dd>{o.address}</dd><dt>Distance</dt><dd>{o.distanceKm} km from the shop</dd></>)}
+            {o.fulfilment === "delivery" && (<><dt>Address</dt><dd>{[o.address, o.deliveryZone].filter(Boolean).join(", ")}</dd><dt>Distance</dt><dd>{o.distanceKm} km from the shop</dd></>)}
             {o.notes && (<><dt>Note</dt><dd>{o.notes}</dd></>)}
           </dl>
           <div className="btnrow">

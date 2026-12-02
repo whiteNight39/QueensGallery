@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { showPhone, waLink } from "../phone";
 import { useStore } from "../store";
+import { instagramHandles } from "../data";
 
 export function useContact() {
   return useStore().delivery.contact;
@@ -16,13 +17,16 @@ export function WhatsAppUs({ text, children = "WhatsApp us", className = "" }: {
 }
 
 export function ContactLines() {
-  const { whatsapp, phone, instagram } = useContact();
-  if (!whatsapp && !phone && !instagram) return <p className="muted">Questions about an order? WhatsApp or call us. (Contact details to come.)</p>;
+  const contact = useContact();
+  const { whatsapp, phone, tiktok } = contact;
+  const instagram = instagramHandles(contact);
+  if (!whatsapp && !phone && !instagram.length && !tiktok) return <p className="muted">Questions about an order? WhatsApp or call us. (Contact details to come.)</p>;
   return (
     <p className="contact-lines">
       {whatsapp && <WhatsAppUs>WhatsApp {showPhone(whatsapp)}</WhatsAppUs>}
       {phone && <a href={`tel:${phone}`}>Call {showPhone(phone)}</a>}
-      {instagram && <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer">Instagram @{instagram}</a>}
+      {instagram.map((h) => <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noreferrer">Instagram @{h}</a>)}
+      {tiktok && <a href={`https://www.tiktok.com/@${tiktok}`} target="_blank" rel="noreferrer">TikTok @{tiktok}</a>}
     </p>
   );
 }

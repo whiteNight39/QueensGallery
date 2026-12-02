@@ -49,7 +49,7 @@ function writeSession(s: OwnerSession | null) {
 
 // Until the settings arrive nothing is shown that uses them (screens wait on useReady), but the header, the season bar
 // and the cart drawer render at once: an empty shape keeps them from flashing the demo's dates and contact.
-const EMPTY_DELIVERY: DeliverySettings = { shop: DEFAULT_DELIVERY.shop, pickupAddress: "", bands: [], noticeDays: 0, contact: {} };
+const EMPTY_DELIVERY: DeliverySettings = { shop: DEFAULT_DELIVERY.shop, pickupAddress: "", bands: [], zones: [], noticeDays: 0, contact: {} };
 
 const SESSION_ENDED = "Your session has ended. Please sign in again.";
 

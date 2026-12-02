@@ -18,3 +18,16 @@ export function feeFor(km: number, bands: DeliveryBand[]): number | null {
 }
 
 export const mapsLink = (p: LatLng) => `https://www.google.com/maps?q=${p.lat},${p.lng}`;
+
+// Where the map starts (and place search looks first) for each delivery place. A place the owner adds later
+// with no entry here starts at the shop; the buyer can still search for anywhere.
+export const ZONE_CENTERS: Record<string, LatLng> = {
+  osun: { lat: 7.7719, lng: 4.556 }, // Osogbo
+  ibadan: { lat: 7.3775, lng: 3.947 },
+  ogun: { lat: 7.1475, lng: 3.3619 }, // Abeokuta
+  lagos: { lat: 6.5244, lng: 3.3792 },
+  akure: { lat: 7.2571, lng: 5.2058 },
+  ekiti: { lat: 7.6211, lng: 5.2214 }, // Ado-Ekiti
+  edo: { lat: 6.335, lng: 5.6037 }, // Benin City
+  delta: { lat: 6.2006, lng: 6.7341 }, // Asaba
+};

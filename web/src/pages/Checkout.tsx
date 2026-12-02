@@ -11,11 +11,11 @@ import { MAP_HAS_SEARCH, MapPicker } from "../components/LazyMap";
 import { PayBar } from "../components/PayBar";
 import { Price } from "../components/Price";
 import { Skel } from "../components/Skel";
-import type { LatLng } from "../data";
+import { zoneOffered, type LatLng } from "../data";
 import { useReady } from "../loading";
 import { copy } from "../season";
 import { addDays, longDate, naira, ordersClosed, todayLagos } from "../format";
-import { distanceKm, feeFor } from "../geo";
+import { ZONE_CENTERS, distanceKm, feeFor } from "../geo";
 import { anyPhone, ngPhone } from "../phone";
 import type { PlacedOrder } from "../storeContext";
 import { useCartDetails, useStore } from "../store";
@@ -27,11 +27,12 @@ const BLANK = {
   name: "", phone: "", email: "",
   isGift: false, recipientName: "", recipientPhone: "", surprise: false, cardMessage: "",
   fulfilment: "delivery" as "delivery" | "pickup",
+  zone: "", // the delivery place's code
   address: "", date: "", otherDate: false, notes: "",
 };
 type Form = typeof BLANK;
-type FieldKey = "name" | "phone" | "email" | "recipientName" | "recipientPhone" | "pin" | "address" | "date";
-const FIELD_ORDER: FieldKey[] = ["name", "phone", "email", "recipientName", "recipientPhone", "pin", "address", "date"];
+type FieldKey = "name" | "phone" | "email" | "recipientName" | "recipientPhone" | "zone" | "pin" | "address" | "date";
+const FIELD_ORDER: FieldKey[] = ["name", "phone", "email", "recipientName", "recipientPhone", "zone", "pin", "address", "date"];
 
 function loadDraft(): { f?: Partial<Form>; pin?: LatLng } {
   try {
@@ -58,7 +59,8 @@ export function Checkout() {
     setPlacedState(p);
   };
 
-  const [f, setF] = useState<Form>(() => ({ ...BLANK, ...loadDraft().f }));
+  // Delivery only (owner, 2 Dec 2026): a draft saved while pickup was offered comes back as delivery.
+  const [f, setF] = useState<Form>(() => ({ ...BLANK, ...loadDraft().f, fulfilment: "delivery" }));
   const [pin, setPin] = useState<LatLng | undefined>(() => loadDraft().pin);
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [formError, setFormError] = useState("");
@@ -99,9 +101,13 @@ export function Checkout() {
   };
 
   const maxKm = Math.max(0, ...delivery.bands.map((b) => b.upToKm));
+  const zones = delivery.zones.filter(zoneOffered);
+  const zone = zones.find((z) => z.code === f.zone);
+  const byDistance = zone?.byDistance === true;
   const km = pin ? distanceKm(delivery.shop, pin) : undefined;
-  const fee = km === undefined ? undefined : feeFor(km, delivery.bands);
-  const outOfRange = km !== undefined && fee === null;
+  // Ile-Ife: by the bands from the shop pin, once the pin is placed. Any other place: its own fee.
+  const fee = !zone ? undefined : byDistance ? (km === undefined ? undefined : feeFor(km, delivery.bands)) : zone.fee;
+  const outOfRange = byDistance && km !== undefined && fee === null;
   const isDelivery = f.fulfilment === "delivery";
   const kind = isDelivery ? "delivery" : "pickup";
   const deliveryFee = isDelivery ? fee ?? 0 : 0;
@@ -158,8 +164,9 @@ export function Checkout() {
       if (!ngPhone(f.recipientPhone)) e.recipientPhone = "Enter their Nigerian number, like 0803 123 4567.";
     }
     if (isDelivery) {
-      if (!pin) e.pin = "Place the pin on the map where we should deliver.";
-      else if (outOfRange) e.pin = "That spot is outside our delivery area. Choose pickup, or WhatsApp us to arrange it.";
+      if (!zone) e.zone = "Choose where we're delivering to.";
+      else if (!pin) e.pin = "Place the pin on the map where we should deliver.";
+      else if (outOfRange) e.pin = `That spot is outside ${zone.name}. Choose the place it's in, or WhatsApp us to arrange it.`;
       if (!f.address.trim()) e.address = "Tell us the address, or the nearest landmark.";
     }
     if (!f.date) e.date = `Choose a ${kind} date.`;
@@ -198,6 +205,7 @@ export function Checkout() {
       surprise: f.isGift && f.surprise,
       cardMessage: f.cardMessage.trim() || undefined,
       fulfilment: f.fulfilment,
+      zone: isDelivery ? f.zone : undefined,
       location: isDelivery ? pin : undefined,
       address: isDelivery ? f.address.trim() : undefined,
       notes: f.notes.trim() || undefined,
@@ -277,6 +285,7 @@ export function Checkout() {
         location: isDelivery ? pin : undefined,
         distanceKm: isDelivery ? km : undefined,
         address: isDelivery ? f.address.trim() : undefined,
+        deliveryZone: isDelivery ? zone?.name : undefined,
         date: f.date,
         notes: f.notes.trim() || undefined,
       });
@@ -356,21 +365,37 @@ export function Checkout() {
 
           <fieldset className="panel">
             <legend><span>3</span>Delivery</legend>
-            <div className="seg" data-on={isDelivery ? "0" : "1"}>
-              <button type="button" aria-pressed={isDelivery} onClick={() => update({ fulfilment: "delivery" })}>Deliver it</button>
-              <button type="button" aria-pressed={!isDelivery} onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>I'll pick it up</button>
+            <div className="field">
+              <label htmlFor="f-zone">{f.isGift ? "Where are we delivering it to?" : "Where are we delivering to?"}</label>
+              <select
+                {...a11y("zone")}
+                value={zone ? f.zone : ""}
+                onChange={(e) => {
+                  update({ zone: e.target.value }, "zone", "pin");
+                  setPin(undefined); // a pin in the last place would be priced for the wrong one
+                }}
+              >
+                <option value="" disabled>Choose a city or state</option>
+                {zones.map((z) => (
+                  <option key={z.code} value={z.code}>
+                    {z.name}: {z.byDistance ? zoneBandRange(delivery.bands) : naira(z.fee!)}
+                  </option>
+                ))}
+              </select>
+              {err("zone")}
             </div>
 
-            <div className="open" key={f.fulfilment}><div>
-            {isDelivery ? (
+            {zone && (
+            <div className="open" key={zone.code}><div>
               <>
                 <div className="field" id="f-pin" tabIndex={-1} aria-describedby={errors.pin ? "f-pin-err" : undefined}>
                   <span>{f.isGift ? "Where should we deliver it?" : "Where should we deliver?"}</span>
-                  <p className="muted small map-help">{MAP_HAS_SEARCH ? "Search for a place near the address or tap the map, then drag the pin to the exact spot." : "Tap the map on the exact spot, then drag the pin if you need to."} We deliver within {maxKm} km of our shop in Ife.</p>
+                  <p className="muted small map-help">{MAP_HAS_SEARCH ? "Search for a place near the address or tap the map, then drag the pin to the exact spot." : "Tap the map on the exact spot, then drag the pin if you need to."}{byDistance && ` In ${zone.name} we deliver within ${maxKm} km of our shop.`}</p>
                   <MapPicker
-                    center={pin ?? delivery.shop}
-                    fixed={delivery.shop}
-                    radiusKm={maxKm}
+                    key={zone.code}
+                    center={pin ?? (byDistance ? delivery.shop : ZONE_CENTERS[zone.code] ?? delivery.shop)}
+                    fixed={byDistance ? delivery.shop : undefined}
+                    radiusKm={byDistance ? maxKm : undefined}
                     pin={pin}
                     pinLabel={f.isGift ? "Here" : "You"}
                     onPin={placePin}
@@ -383,16 +408,17 @@ export function Checkout() {
                         {locating && <span className="btn__busy"><i className="spin" />Finding you…</span>}
                       </button>
                     )}
-                    {km !== undefined && (
+                    {pin && (
                       outOfRange
-                        ? <span className="chip-bad">{km} km away: outside our delivery area</span>
-                        : <span className="chip-ok"><Tick />{km} km from our shop, <strong>{naira(fee!)}</strong></span>
+                        ? <span className="chip-bad">{km} km away: outside {zone.name}</span>
+                        : byDistance
+                          ? <span className="chip-ok"><Tick />{km} km from our shop, <strong>{naira(fee!)}</strong></span>
+                          : <span className="chip-ok"><Tick />Delivery to {zone.name}, <strong>{naira(fee!)}</strong></span>
                     )}
                   </div>
                   {outOfRange && (
                     <div className="out-of-range">
-                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => update({ fulfilment: "pickup" }, "pin", "address")}>Pick up instead</button>
-                      <span className="small">or <WhatsAppUs text="Hello, I'd like to arrange a delivery outside your area.">WhatsApp us to arrange it</WhatsAppUs></span>
+                      <span className="small">Choose the city or state it's in above, or <WhatsAppUs text="Hello, I'd like to arrange a delivery outside your area.">WhatsApp us to arrange it</WhatsAppUs>.</span>
                     </div>
                   )}
                   {err("pin")}
@@ -403,13 +429,8 @@ export function Checkout() {
                   {err("address")}
                 </div>
               </>
-            ) : (
-              <div className="pickup-note">
-                <b>Pickup from</b>
-                <p>{delivery.pickupAddress}</p>
-              </div>
-            )}
             </div></div>
+            )}
 
             <div className="field" id="f-date" tabIndex={-1}>
               <span>{isDelivery ? "Delivery date" : "Pickup date"}</span>
@@ -480,8 +501,8 @@ export function Checkout() {
           <div className="rule" />
           <div className="row"><span>Subtotal</span><span className="num">{naira(subtotal)}</span></div>
           <div className="row">
-            <span>{isDelivery ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : "Pickup"}</span>
-            <span>{!isDelivery ? "Free" : km === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "Outside our area" : <span className="num">{naira(deliveryFee)}</span>}</span>
+            <span>{!zone ? "Delivery" : byDistance ? (km !== undefined && !outOfRange ? `Delivery (${km} km)` : "Delivery") : `Delivery to ${zone.name}`}</span>
+            <span>{!zone ? <em className="muted">Choose where</em> : fee === undefined ? <em className="muted">Place your pin</em> : outOfRange ? "Outside the area" : <span className="num">{naira(deliveryFee)}</span>}</span>
           </div>
           <div className="row row--total"><span>Total</span><span className="num">{naira(total)}</span></div>
           {formError && <p className="field-error formnote is-on" role="alert">{formError}</p>}
@@ -578,4 +599,12 @@ function CheckoutSkeleton() {
 export function CheckoutGate() {
   const ready = useReady();
   return ready ? <Checkout /> : <CheckoutSkeleton />;
+}
+
+/** "₦1,000 to ₦3,500 by distance", for a place priced by the bands. */
+function zoneBandRange(bands: { fee: number }[]): string {
+  if (bands.length === 0) return "by distance";
+  const fees = bands.map((b) => b.fee);
+  const lo = Math.min(...fees), hi = Math.max(...fees);
+  return lo === hi ? naira(lo) : `${naira(lo)} to ${naira(hi)} by distance`;
 }
