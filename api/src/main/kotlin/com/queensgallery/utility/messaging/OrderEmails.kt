@@ -30,7 +30,7 @@ object OrderEmails {
             append(facts(listOfNotNull(
                 "Order" to esc(order.orderRef),
                 (if (isDelivery) "Delivery" else "Pickup") to esc(prettyDate(order.orderDate)),
-                if (isDelivery) "Address" to esc(order.orderAddress) else "Pickup from" to esc(setting?.settingPickupAddress),
+                if (isDelivery) "Address" to esc(listOfNotNull(order.orderAddress, order.orderDeliveryZone).joinToString(", ")) else "Pickup from" to esc(setting?.settingPickupAddress),
                 order.orderRecipientName?.let { "For" to esc(it) },
                 order.orderCardMessage?.let { "Card" to "&ldquo;${esc(it)}&rdquo;" },
             )))
@@ -61,7 +61,7 @@ object OrderEmails {
                 "Customer" to "${esc(order.orderCustomerName)}, ${esc(showPhone(order.orderCustomerPhone))}, ${esc(order.orderCustomerEmail)}",
                 order.orderRecipientName?.let { "Gift for" to "${esc(it)}, ${esc(showPhone(order.orderRecipientPhone))}" },
                 if (order.orderSurprise == true) "Surprise" to "Arrange delivery with the buyer, not the recipient" else null,
-                if (isDelivery) "Address" to "${esc(order.orderAddress)} (${order.orderDistanceKm} km)" else null,
+                if (isDelivery) "Address" to "${esc(listOfNotNull(order.orderAddress, order.orderDeliveryZone).joinToString(", "))} (${order.orderDistanceKm} km from the shop)" else null,
                 pin?.let { "Pin" to "<a href=\"$it\">Open in Google Maps</a>" },
                 order.orderNotes?.let { "Note" to esc(it) },
                 order.orderCardMessage?.let { "Card" to "&ldquo;${esc(it)}&rdquo;" },

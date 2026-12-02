@@ -11,8 +11,20 @@ data class SettingResponse(
     val lastDate: String? = null,
     val whatsapp: String? = null,
     val phone: String? = null,
+    /** One or more handles, comma-separated. */
     val instagram: String? = null,
+    val tiktok: String? = null,
     val bands: List<DeliveryBandResponse> = emptyList(),
+    /** Every place, offered or not; the shop shows those with [DeliveryZoneResponse.offered]. */
+    val zones: List<DeliveryZoneResponse> = emptyList(),
+)
+
+data class DeliveryZoneResponse(
+    val code: String? = null,
+    val name: String? = null,
+    val fee: BigDecimal? = null,
+    val byDistance: Boolean = false,
+    val offered: Boolean = false,
 )
 
 data class DeliveryBandResponse(

@@ -13,7 +13,10 @@ data class Setting(
     var settingLastDate: String? = null,
     var settingWhatsapp: String? = null,
     var settingPhone: String? = null,
+    /** One or more handles, comma-separated, without @. */
     var settingInstagram: String? = null,
+    /** Handle without @. */
+    var settingTiktok: String? = null,
     var settingMaker: String? = null,
     var settingChecker: String? = null,
     var settingStatus: String? = null,

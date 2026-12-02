@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 
-/** The whole Settings page as it should be. Bands replace the old list. */
+/** The whole Settings page as it should be. Bands and zones replace the old lists. */
 data class SettingUpdateRequest(
     @field:NotNull(message = "Place the shop pin")
     val shopLatitude: Double? = null,
@@ -25,8 +25,13 @@ data class SettingUpdateRequest(
     val lastDate: String? = null,
     val whatsapp: String? = null,
     val phone: String? = null,
+    /** One or more handles, separated by commas or spaces. */
     val instagram: String? = null,
-    @field:NotEmpty(message = "Add at least one delivery band, or customers can only pick up")
+    val tiktok: String? = null,
+    /** Distance pricing for the place(s) marked byDistance. Needed only when one is. */
     @field:Valid
     val bands: List<DeliveryBandRequest> = emptyList(),
+    @field:NotEmpty(message = "Add at least one place you deliver to")
+    @field:Valid
+    val zones: List<DeliveryZoneRequest> = emptyList(),
 )

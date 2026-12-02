@@ -4,6 +4,7 @@ import com.queensgallery.exception.ApiErrorException
 import com.queensgallery.exception.BadRequestException
 import com.queensgallery.exception.UnableToLocateRecordException
 import com.queensgallery.model.entity.DeliveryBand
+import com.queensgallery.model.entity.DeliveryZone
 import com.queensgallery.model.entity.Order
 import com.queensgallery.model.entity.OrderItem
 import com.queensgallery.model.entity.Product
@@ -53,9 +54,14 @@ class OrderServiceTest {
         DeliveryBand(deliveryBandUpToKm = BigDecimal(3), deliveryBandFee = BigDecimal(1000)),
         DeliveryBand(deliveryBandUpToKm = BigDecimal(15), deliveryBandFee = BigDecimal(3500)),
     )
+    private val zones = listOf(
+        DeliveryZone(deliveryZoneCode = "ile-ife", deliveryZoneName = "Ile-Ife", deliveryZoneByDistance = true),
+        DeliveryZone(deliveryZoneCode = "lagos", deliveryZoneName = "Lagos", deliveryZoneFee = BigDecimal(8000), deliveryZoneByDistance = false),
+        DeliveryZone(deliveryZoneCode = "ekiti", deliveryZoneName = "Ekiti State", deliveryZoneFee = null, deliveryZoneByDistance = false),
+    )
     private val request = OrderCreateRequest(
         customerName = "Kemi Ade", customerPhone = "0803 123 4567", customerEmail = " Kemi@Example.com ",
-        fulfilment = "DELIVERY", latitude = 7.4762, longitude = 4.5701, address = "Blue gate after the mosque",
+        fulfilment = "DELIVERY", zone = "ile-ife", latitude = 7.4762, longitude = 4.5701, address = "Blue gate after the mosque",
         date = "2026-12-01", items = listOf(OrderItemRequest(productId = 100, productOptionId = 200, quantity = 2)),
     )
 
@@ -64,6 +70,7 @@ class OrderServiceTest {
         val settings = f.dependency(SettingRepository::class.java)
         `when`(settings.read()).thenReturn(shop)
         `when`(settings.readBands()).thenReturn(bands)
+        `when`(settings.readZones()).thenReturn(zones)
         val products = f.dependency(ProductRepository::class.java)
         `when`(products.readByIds(anyList())).thenReturn(listOf(Product(productId = 100, productName = "Christmas Cake", productVisible = true)))
         `when`(products.readOptionsByIds(anyList())).thenReturn(
@@ -89,6 +96,22 @@ class OrderServiceTest {
         assertTrue(data.ref!!.matches(Regex("QG-\\d{5}")))
         assertEquals("Loaf", data.items.single().optionLabel)
         assertEquals("https://checkout.paystack.com/abc", data.paymentUrl)
+    }
+
+    @Test
+    fun `a place with its own fee pays that fee wherever the pin is, and the order names the place`() {
+        val data = fixture().service.create(request.copy(zone = "LAGOS", latitude = 6.5244, longitude = 3.3792)).data as OrderResponse
+        assertEquals(BigDecimal(8000), data.deliveryFee)
+        assertEquals(BigDecimal(28000), data.total)
+        assertEquals("Lagos", data.deliveryZone)
+    }
+
+    @Test
+    fun `no place, an unknown place and a place with no fee yet are refused`() {
+        val f = fixture()
+        assertThrows(BadRequestException::class.java) { f.service.create(request.copy(zone = null)) }
+        assertThrows(BadRequestException::class.java) { f.service.create(request.copy(zone = "abuja")) }
+        assertThrows(BadRequestException::class.java) { f.service.create(request.copy(zone = "ekiti")) }
     }
 
     @Test

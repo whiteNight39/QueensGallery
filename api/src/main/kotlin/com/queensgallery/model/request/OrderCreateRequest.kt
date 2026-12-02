@@ -27,6 +27,8 @@ data class OrderCreateRequest(
     val cardMessage: String? = null,
     @field:Pattern(regexp = "DELIVERY|PICKUP", message = "Choose delivery or pickup")
     val fulfilment: String = "DELIVERY",
+    /** Delivery: the code of the place it goes to (setting zones), e.g. "lagos". */
+    val zone: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
     @field:Size(max = 300, message = "Keep the address under 300 characters")

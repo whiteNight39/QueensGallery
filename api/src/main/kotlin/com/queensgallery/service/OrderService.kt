@@ -80,15 +80,24 @@ class OrderService(
 
         var distanceKm: Double? = null
         var deliveryFee = BigDecimal.ZERO
+        var zoneName: String? = null
         if (isDelivery) {
+            val zone = settingRepository.readZones().firstOrNull { it.offered && it.deliveryZoneCode.equals(request.zone?.trim(), ignoreCase = true) }
+                ?: throw BadRequestException("Choose where we're delivering to from the list.")
             val lat = request.latitude ?: throw BadRequestException("Place the pin on the map where we should deliver.")
             val lng = request.longitude ?: throw BadRequestException("Place the pin on the map where we should deliver.")
             if (request.address.isNullOrBlank()) throw BadRequestException("Tell us the address, or the nearest landmark.")
+            // Kept for every order: it tells the owner how far the rider goes, even where the fee is flat.
             val km = GeoUtil.distanceKm(setting.settingShopLatitude!!, setting.settingShopLongitude!!, lat, lng)
-            val band = settingRepository.readBands().firstOrNull { it.deliveryBandUpToKm != null && km.toBigDecimal() <= it.deliveryBandUpToKm }
-                ?: throw BadRequestException("That spot is $km km away, outside our delivery area. Choose pickup, or contact us to arrange it.")
+            deliveryFee = if (zone.deliveryZoneByDistance == true) {
+                val band = settingRepository.readBands().firstOrNull { it.deliveryBandUpToKm != null && km.toBigDecimal() <= it.deliveryBandUpToKm }
+                    ?: throw BadRequestException("That spot is $km km from our shop, outside ${zone.deliveryZoneName}. Choose the place it's in from the list, or contact us.")
+                band.deliveryBandFee!!
+            } else {
+                zone.deliveryZoneFee!!
+            }
             distanceKm = km
-            deliveryFee = band.deliveryBandFee!!
+            zoneName = zone.deliveryZoneName
         }
 
         val order = Order(
@@ -105,6 +114,7 @@ class OrderService(
             orderLongitude = if (isDelivery) request.longitude else null,
             orderDistanceKm = distanceKm,
             orderAddress = if (isDelivery) request.address?.trim() else null,
+            orderDeliveryZone = zoneName,
             orderNotes = request.notes?.trim()?.ifEmpty { null },
             orderDate = date.toString(),
             orderSubtotal = subtotal,
@@ -220,6 +230,7 @@ class OrderService(
         longitude = order.orderLongitude,
         distanceKm = order.orderDistanceKm,
         address = order.orderAddress,
+        deliveryZone = order.orderDeliveryZone,
         notes = order.orderNotes,
         subtotal = order.orderSubtotal,
         deliveryFee = order.orderDeliveryFee,

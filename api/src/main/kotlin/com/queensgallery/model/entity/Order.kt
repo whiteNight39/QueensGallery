@@ -20,6 +20,8 @@ data class Order(
     var orderLongitude: Double? = null,
     var orderDistanceKm: Double? = null,
     var orderAddress: String? = null,
+    /** The delivery zone's name when the order was placed, e.g. "Lagos". */
+    var orderDeliveryZone: String? = null,
     var orderNotes: String? = null,
     /** Delivery or pickup day, yyyy-MM-dd. */
     var orderDate: String? = null,
