@@ -23,7 +23,11 @@ const ALWAYS_READY: Store["status"] = { shop: "ready", admin: "ready" };
 function DemoStoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(() => load(KEYS.products, DEFAULT_PRODUCTS));
   const [orders, setOrders] = useState<Order[]>(() => load(KEYS.orders, SAMPLE_ORDERS));
-  const [delivery, setDelivery] = useState<DeliverySettings>(() => load(KEYS.delivery, DEFAULT_DELIVERY));
+  // Settings saved before delivery places existed have no zones: take the defaults.
+  const [delivery, setDelivery] = useState<DeliverySettings>(() => {
+    const d = load(KEYS.delivery, DEFAULT_DELIVERY);
+    return d.zones ? d : { ...d, zones: DEFAULT_DELIVERY.zones };
+  });
   const cartState = useCartState(products, KEYS.cart);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => load(KEYS.admin, false, () => sessionStorage));
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
-import type { Product, ProductOption } from "../data";
+import { deliveryPlaces, type Product, type ProductOption } from "../data";
 import { calm } from "../fx";
 import { feeRange, longDate, naira, ordersClosed } from "../format";
 import { frameFor, inchesOf, photoFor, scaleOf } from "../photos";
@@ -112,7 +112,7 @@ export function CakeRoom({ product, id, eager, live, plain, refs, onPick, decor 
             {added ? <>Added <Tick /></> : "Add to cart"}
           </button>
         </div>
-        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery or pickup day at checkout.</p>
+        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery day at checkout.</p>
       </div>
       <div className="plinthcol">
         <div className="plinth" style={{ "--s": scaleOf(product, option) } as CSSProperties}>
@@ -171,7 +171,7 @@ function CakeRoomSkeleton() {
           <span className="price num"><Skel w="3.8em" h="1.05em" /></span>
           <button type="button" className="btn btn--primary" disabled>Add to cart</button>
         </div>
-        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery or pickup day at checkout.</p>
+        <p className="small muted" style={{ marginTop: "0.9rem" }}>You choose the delivery day at checkout.</p>
       </div>
       <div className="plinthcol">
         <div className="plinth">
@@ -197,6 +197,7 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
 
   const closed = ordersClosed(delivery.deadline);
   const fees = delivery.bands.map((b) => b.fee);
+  const places = deliveryPlaces(delivery);
   const plain = !featured && !loading;
 
   // The room: the lamp, the travelling cake, the dust. The hook writes inline styles only; the classes are rendered here.
@@ -269,8 +270,8 @@ export function Entrance({ featured, loading }: { featured?: Product; loading?: 
               </div>
             )}
             <div>
-              <dt>Pickup</dt>
-              <dd>{loading ? <Skel w={90} h="1.1em" style={{ marginBlock: "0.225em" }} /> : "Free"}</dd>
+              <dt>We deliver to</dt>
+              <dd>{loading ? <Skel w={90} h="1.1em" style={{ marginBlock: "0.225em" }} /> : places.length > 1 ? `${places.length} cities & states` : places[0] ?? "Ile-Ife"}</dd>
             </div>
           </dl>
         </div>

@@ -22,6 +22,7 @@ object SettingQuery {
             settingWhatsapp = :settingWhatsapp,
             settingPhone = :settingPhone,
             settingInstagram = :settingInstagram,
+            settingTiktok = :settingTiktok,
             settingUpdatedAt = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')
         WHERE settingId = :settingId
         RETURNING *

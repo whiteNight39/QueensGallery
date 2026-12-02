@@ -26,6 +26,7 @@ function SettingsForm({ ready }: { ready: boolean }) {
   const [whatsapp, setWhatsapp] = useState(delivery.contact.whatsapp ? showPhone(delivery.contact.whatsapp) : "");
   const [phone, setPhone] = useState(delivery.contact.phone ? showPhone(delivery.contact.phone) : "");
   const [instagram, setInstagram] = useState(delivery.contact.instagram ?? "");
+  const [tiktok, setTiktok] = useState(delivery.contact.tiktok ?? "");
 
   const edit = (patch: Partial<DeliverySettings>) => {
     setD({ ...d, ...patch });
@@ -33,6 +34,9 @@ function SettingsForm({ ready }: { ready: boolean }) {
   };
   const setBand = (i: number, patch: Partial<DeliverySettings["bands"][number]>) =>
     edit({ bands: d.bands.map((b, n) => (n === i ? { ...b, ...patch } : b)) });
+  const setZone = (i: number, patch: Partial<DeliverySettings["zones"][number]>) =>
+    edit({ zones: d.zones.map((z, n) => (n === i ? { ...z, ...patch } : z)) });
+  const distanceZones = d.zones.filter((z) => z.byDistance).map((z) => z.name.trim()).filter(Boolean);
 
   const sortedBands = [...d.bands].sort((a, b) => a.upToKm - b.upToKm);
   const maxKm = sortedBands.length ? sortedBands[sortedBands.length - 1].upToKm : 0;
@@ -40,7 +44,11 @@ function SettingsForm({ ready }: { ready: boolean }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;
-    if (!d.bands.length) return setError("Add at least one distance band, or customers can only pick up.");
+    if (!d.zones.length) return setError("Add at least one place you deliver to.");
+    if (d.zones.some((z) => !z.name.trim())) return setError("Every delivery place needs a name.");
+    if (new Set(d.zones.map((z) => z.name.trim().toLowerCase())).size !== d.zones.length) return setError("Two delivery places have the same name.");
+    if (d.zones.some((z) => !z.byDistance && z.fee !== undefined && !(z.fee >= 0))) return setError("Delivery fees can't be negative.");
+    if (distanceZones.length && !d.bands.length) return setError("Add at least one distance band for the places priced by distance.");
     if (d.bands.some((b) => !(b.upToKm > 0))) return setError("Every band needs a distance above 0 km.");
     if (new Set(d.bands.map((b) => b.upToKm)).size !== d.bands.length) return setError("Two bands have the same distance.");
     if (!Number.isInteger(d.noticeDays) || d.noticeDays < 0 || d.noticeDays > 60) return setError("Notice needed must be a whole number of days, from 0 to 60.");
@@ -50,11 +58,15 @@ function SettingsForm({ ready }: { ready: boolean }) {
     const tel = phone.trim() ? anyPhone(phone) : undefined;
     if (tel === null) return setError("Check the phone number, e.g. 0803 123 4567.");
     // Accept "@name", "name" or a pasted profile link.
-    const ig = instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, "") || undefined;
+    // Instagram: one or more, separated by commas. TikTok: one.
+    const handle = (raw: string, site: RegExp) => raw.trim().replace(site, "").replace(/^@/, "").replace(/[/?].*$/, "");
+    const ig = instagram.split(/[,\s]+/).map((h) => handle(h, /^(https?:\/\/)?(www\.)?instagram\.com\//i)).filter(Boolean).join(", ") || undefined;
+    const tt = handle(tiktok, /^(https?:\/\/)?(www\.)?tiktok\.com\//i) || undefined;
     setError("");
     const clean: DeliverySettings = {
       ...d, bands: sortedBands, deadline: d.deadline || undefined, lastDate: d.lastDate || undefined,
-      contact: { whatsapp: wa, phone: tel, instagram: ig },
+      zones: d.zones.map((z) => ({ ...z, name: z.name.trim(), fee: z.byDistance ? undefined : z.fee })),
+      contact: { whatsapp: wa, phone: tel, instagram: ig, tiktok: tt },
     };
     setSaving(true);
     try {
@@ -64,6 +76,7 @@ function SettingsForm({ ready }: { ready: boolean }) {
       setWhatsapp(stored.contact.whatsapp ? showPhone(stored.contact.whatsapp) : "");
       setPhone(stored.contact.phone ? showPhone(stored.contact.phone) : "");
       setInstagram(stored.contact.instagram ?? "");
+      setTiktok(stored.contact.tiktok ?? "");
       setSaved(true);
     } catch (x) {
       setError(messageOf(x));
@@ -101,11 +114,11 @@ function SettingsForm({ ready }: { ready: boolean }) {
         <div>
         <section className="panel">
           <h2>Your shop</h2>
-          <p className="muted small">Delivery fees are worked out from here. Drag the pin, or tap the map, to put it exactly on your shop.</p>
+          <p className="muted small">Distance fees are worked out from here. Drag the pin, or tap the map, to put it exactly on your shop.</p>
           <MapPicker center={d.shop} pin={d.shop} pinLabel="Shop" radiusKm={maxKm} onPin={(p) => edit({ shop: p })} />
           <p className="muted small map-coords">{d.shop.lat.toFixed(5)}, {d.shop.lng.toFixed(5)}</p>
           <div className="field">
-            <label htmlFor="s-pickup">Pickup address (shown to customers who pick up)</label>
+            <label htmlFor="s-pickup">Shop address (shown under "Find us")</label>
             <textarea id="s-pickup" rows={2} value={d.pickupAddress} onChange={(e) => edit({ pickupAddress: e.target.value })} />
           </div>
         </section>
@@ -122,16 +135,46 @@ function SettingsForm({ ready }: { ready: boolean }) {
             <input id="s-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} placeholder="0803 123 4567" />
           </div>
           <div className="field">
-            <label htmlFor="s-instagram">Instagram</label>
-            <input id="s-instagram" value={instagram} onChange={(e) => { setInstagram(e.target.value); setSaved(false); }} placeholder="@queensgallery" />
+            <label htmlFor="s-instagram">Instagram <em>(separate two with a comma)</em></label>
+            <input id="s-instagram" value={instagram} onChange={(e) => { setInstagram(e.target.value); setSaved(false); }} placeholder="@queensgallery_cake, @queensgallery_dine" />
+          </div>
+          <div className="field">
+            <label htmlFor="s-tiktok">TikTok</label>
+            <input id="s-tiktok" value={tiktok} onChange={(e) => { setTiktok(e.target.value); setSaved(false); }} placeholder="@queensgallery_dine" />
           </div>
         </section>
         </div>
 
         <div>
+          <section className="panel zones">
+            <h2>Places we deliver to</h2>
+            <p className="muted small">Customers choose one of these at checkout. Leave a fee empty to hide that place until you know its price.</p>
+            <div className="bands">
+              <div className="bands__head"><span>Place</span><span>Fee</span><span /></div>
+              {d.zones.map((z, i) => (
+                <div key={i} className="band-row">
+                  <input value={z.name} onChange={(e) => setZone(i, { name: e.target.value })} aria-label="Place" placeholder="e.g. Abuja" />
+                  {z.byDistance ? (
+                    <span className="by-distance">By distance, below</span>
+                  ) : (
+                    <div className="money"><span>&#8358;</span><input type="number" min={0} step={500} value={z.fee ?? ""} placeholder="Not yet" onChange={(e) => setZone(i, { fee: e.target.value === "" ? undefined : Number(e.target.value) })} aria-label={`Fee for ${z.name || "this place"}`} /></div>
+                  )}
+                  <button type="button" className="icon-btn" aria-label={`Remove ${z.name || "this place"}`} onClick={() => edit({ zones: d.zones.filter((_, n) => n !== i) })}>&times;</button>
+                </div>
+              ))}
+            </div>
+            <button type="button" className="link small" onClick={() => edit({ zones: [...d.zones, { code: "", name: "", byDistance: false }] })}>+ Add a place</button>
+            <p className="band-summary small">
+              {d.zones.filter((z) => z.byDistance || z.fee !== undefined).length === 0
+                ? "No place has a fee yet, so customers can't check out."
+                : `Customers can choose ${d.zones.filter((z) => z.byDistance || z.fee !== undefined).map((z) => z.name.trim() || "a new place").join(", ")}.`}
+              {d.zones.some((z) => !z.byDistance && z.fee === undefined) && ` Hidden until you set a fee: ${d.zones.filter((z) => !z.byDistance && z.fee === undefined).map((z) => z.name.trim() || "a new place").join(", ")}.`}
+            </p>
+          </section>
+
           <section className="panel">
-            <h2>Delivery fees by distance</h2>
-            <p className="muted small">Distance is measured in a straight line from the shop to the customer's pin. Anything beyond the last band is outside your delivery area.</p>
+            <h2>{distanceZones.length ? `${distanceZones.join(", ")}: fees by distance` : "Fees by distance"}</h2>
+            <p className="muted small">Distance is measured in a straight line from the shop to the customer's pin. Anything beyond the last band is outside {distanceZones.length ? distanceZones.join(", ") : "the area"}.</p>
             <div className="bands">
               <div className="bands__head"><span>Up to</span><span>Fee</span><span /></div>
               {d.bands.map((b, i) => (
@@ -145,14 +188,14 @@ function SettingsForm({ ready }: { ready: boolean }) {
             <button type="button" className="link small" onClick={() => edit({ bands: [...d.bands, { upToKm: maxKm + 5, fee: (sortedBands[sortedBands.length - 1]?.fee ?? 1000) + 1000 }] })}>+ Add a band</button>
             {sortedBands.length > 0 && (
               <p className="band-summary small">
-                Customers pay {sortedBands.map((b, i) => `${naira(b.fee)} ${i === 0 ? "within" : "up to"} ${b.upToKm} km`).join(", ")}. We don't deliver beyond {maxKm} km.
+                Customers pay {sortedBands.map((b, i) => `${naira(b.fee)} ${i === 0 ? "within" : "up to"} ${b.upToKm} km`).join(", ")}. Beyond {maxKm} km they choose another place.
               </p>
             )}
           </section>
 
           <section className="panel">
             <h2>Dates</h2>
-            <p className="muted small">Customers choose any day on a calendar, for delivery or pickup. You don't need to list dates.</p>
+            <p className="muted small">Customers choose any delivery day on a calendar. You don't need to list dates.</p>
             <div className="field">
               <label htmlFor="s-notice">Notice needed</label>
               <div className="unit unit--days">
@@ -176,7 +219,7 @@ function SettingsForm({ ready }: { ready: boolean }) {
               </small>
             </div>
             <div className="field">
-              <label htmlFor="s-lastdate">Last delivery or pickup day <em>(optional)</em></label>
+              <label htmlFor="s-lastdate">Last delivery day <em>(optional)</em></label>
               <div className="add-date">
                 <input id="s-lastdate" type="date" value={d.lastDate ?? ""} onChange={(e) => edit({ lastDate: e.target.value || undefined })} />
                 {d.lastDate && <button type="button" className="btn btn--ghost btn--sm" onClick={() => edit({ lastDate: undefined })}>Clear</button>}

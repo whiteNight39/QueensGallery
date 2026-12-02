@@ -136,6 +136,9 @@
 .bands__head, .band-row { display: grid; grid-template-columns: 130px 150px 44px; gap: 8px; align-items: center; }
 .bands__head { font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
 .band-row { margin-bottom: 8px; }
+/* Delivery places: a name, then a fee (or "By distance"). */
+.zones .bands__head, .zones .band-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 44px; }
+.band-row .by-distance { font-size: 0.92rem; color: var(--muted); padding-left: 0.4rem; }
 .band-row input { font: 400 1rem/1.4 var(--body); min-height: 52px; width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }
 .band-row input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 25%, transparent); }
 .band-row .unit input { padding-right: 2.6rem; }

@@ -106,7 +106,17 @@ export interface ApiSetting {
   whatsapp: string | null;
   phone: string | null;
   instagram: string | null;
+  tiktok: string | null;
   bands: ApiDeliveryBand[];
+  zones: ApiDeliveryZone[];
+}
+
+export interface ApiDeliveryZone {
+  code: string | null;
+  name: string | null;
+  fee: number | null;
+  byDistance: boolean | null;
+  offered: boolean | null;
 }
 
 export interface ApiSettingUpdateRequest {
@@ -119,7 +129,9 @@ export interface ApiSettingUpdateRequest {
   whatsapp: string | null;
   phone: string | null;
   instagram: string | null;
+  tiktok: string | null;
   bands: { upToKm: number; fee: number }[];
+  zones: { code: string | null; name: string; fee: number | null; byDistance: boolean }[];
 }
 
 // ---- Orders (OrderController) ----
@@ -155,6 +167,7 @@ export interface ApiOrder {
   longitude: number | null;
   distanceKm: number | null;
   address: string | null;
+  deliveryZone: string | null;
   notes: string | null;
   subtotal: number | null;
   deliveryFee: number | null;
@@ -186,6 +199,7 @@ export interface ApiOrderCreateRequest {
   surprise: boolean;
   cardMessage: string | null;
   fulfilment: "DELIVERY" | "PICKUP";
+  zone: string | null; // delivery: the place's code
   latitude: number | null; // pickup: null
   longitude: number | null;
   address: string | null;

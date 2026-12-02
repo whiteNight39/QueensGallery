@@ -101,7 +101,7 @@ function Receipt({ order }: { order: Order }) {
             </ul>
             <div className="rule" />
             <div className="row">
-              <span>{isPickup ? "Pickup" : order.distanceKm !== undefined ? `Delivery (${order.distanceKm} km)` : "Delivery"}</span>
+              <span>{isPickup ? "Pickup" : order.deliveryZone && order.deliveryZone !== "Ile-Ife" ? `Delivery to ${order.deliveryZone}` : order.distanceKm !== undefined ? `Delivery (${order.distanceKm} km)` : "Delivery"}</span>
               <span className="num">{order.deliveryFee ? naira(order.deliveryFee) : "Free"}</span>
             </div>
             <div className="row row--total"><span>Paid</span><span className="num">{naira(order.total)}</span></div>
@@ -109,7 +109,7 @@ function Receipt({ order }: { order: Order }) {
           <dl className="facts">
             <dt>{isPickup ? "Pickup" : "Delivery"}</dt>
             <dd>
-              {longDate(order.date)}{order.address ? `, ${order.address}` : ""}
+              {longDate(order.date)}{order.address ? `, ${order.address}` : ""}{order.deliveryZone ? `, ${order.deliveryZone}` : ""}
               {isPickup && (
                 <>
                   <br />{delivery.pickupAddress}

@@ -63,10 +63,16 @@ export function toDelivery(s: ApiSetting): DeliverySettings {
     bands: (s.bands ?? [])
       .map((b) => ({ upToKm: num(b.upToKm), fee: num(b.fee) }))
       .sort((a, b) => a.upToKm - b.upToKm),
+    zones: (s.zones ?? []).map((z) => ({
+      code: z.code ?? "",
+      name: z.name ?? "",
+      fee: typeof z.fee === "number" ? z.fee : undefined,
+      byDistance: z.byDistance === true,
+    })),
     noticeDays: num(s.noticeDays),
     deadline: opt(s.orderDeadline),
     lastDate: opt(s.lastDate),
-    contact: { whatsapp: opt(s.whatsapp), phone: opt(s.phone), instagram: opt(s.instagram) },
+    contact: { whatsapp: opt(s.whatsapp), phone: opt(s.phone), instagram: opt(s.instagram), tiktok: opt(s.tiktok) },
   };
 }
 
@@ -81,7 +87,9 @@ export function fromDelivery(d: DeliverySettings): ApiSettingUpdateRequest {
     whatsapp: d.contact.whatsapp || null,
     phone: d.contact.phone || null,
     instagram: d.contact.instagram || null,
+    tiktok: d.contact.tiktok || null,
     bands: d.bands.map((b) => ({ upToKm: b.upToKm, fee: b.fee })),
+    zones: d.zones.map((z) => ({ code: z.code || null, name: z.name.trim(), fee: z.byDistance ? null : z.fee ?? null, byDistance: z.byDistance })),
   };
 }
 
@@ -144,6 +152,7 @@ export function toOrder(o: ApiOrder, products: Product[] = []): Order {
     location: hasPin ? { lat: o.latitude!, lng: o.longitude! } : undefined,
     distanceKm: typeof o.distanceKm === "number" ? o.distanceKm : undefined,
     address: opt(o.address),
+    deliveryZone: opt(o.deliveryZone),
     date: o.date ?? "",
     notes: opt(o.notes),
   };
@@ -159,6 +168,7 @@ export interface CheckoutDraft {
   surprise: boolean;
   cardMessage?: string;
   fulfilment: "delivery" | "pickup";
+  zone?: string; // delivery: the place's code
   location?: { lat: number; lng: number };
   address?: string;
   notes?: string;
@@ -178,6 +188,7 @@ export function fromCheckout(d: CheckoutDraft): ApiOrderCreateRequest {
     surprise: d.isGift && d.surprise,
     cardMessage: d.cardMessage || null,
     fulfilment: delivery ? "DELIVERY" : "PICKUP",
+    zone: delivery ? d.zone ?? null : null,
     latitude: delivery ? d.location?.lat ?? null : null,
     longitude: delivery ? d.location?.lng ?? null : null,
     address: delivery ? d.address ?? null : null,

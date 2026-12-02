@@ -20,6 +20,8 @@ data class OrderResponse(
     val longitude: Double? = null,
     val distanceKm: Double? = null,
     val address: String? = null,
+    /** The place it's delivered to, e.g. "Lagos". Null on orders from before delivery places. */
+    val deliveryZone: String? = null,
     val notes: String? = null,
     val subtotal: BigDecimal? = null,
     val deliveryFee: BigDecimal? = null,

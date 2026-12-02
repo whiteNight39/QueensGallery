@@ -12,6 +12,7 @@ import { YEAR_ROUND } from "../photos";
 import { copy, SHOW_YEAR_ROUND } from "../season";
 import { useReady } from "../loading";
 import { useStore } from "../store";
+import { deliveryPlaces, instagramHandles, placesPhrase } from "../data";
 import { Xmas } from "../xmas";
 
 /** A section's eyebrow, heading and line. Calls useSeen itself so its element exists when the effect runs. */
@@ -85,24 +86,25 @@ function YearTile({ tile, index }: { tile: (typeof YEAR_ROUND)[number]; index: n
   );
 }
 
-/** Find us: pickup, WhatsApp, phone and Instagram. A row with no value is not drawn. */
+/** Find us: the kitchen, WhatsApp, phone, Instagram and TikTok. A row with no value is not drawn. */
 function FindUs() {
   const { delivery } = useStore();
-  const { whatsapp, phone, instagram } = delivery.contact;
-  const maxKm = delivery.bands.reduce((m, b) => Math.max(m, b.upToKm), 0);
+  const { whatsapp, phone, tiktok } = delivery.contact;
+  const instagram = instagramHandles(delivery.contact);
+  const places = placesPhrase(deliveryPlaces(delivery));
   return (
     <section className="sec find pat" id="find">
       <div className="wrap find__in">
         <div>
           <h2>Find us in Ile-Ife</h2>
           <p>
-            {maxKm > 0 ? `Collect your order from our kitchen, or have it delivered within ${maxKm} km.` : "Collect your order from our kitchen."} We bake to order, so tell us your day at checkout.
+            {places ? `We bake in Ile-Ife and deliver to ${places}.` : "We bake in Ile-Ife."} Everything is baked to order, so tell us your day at checkout.
           </p>
         </div>
         <dl className="find__list">
           {delivery.pickupAddress && (
             <div>
-              <dt>Pickup</dt>
+              <dt>Our kitchen</dt>
               <dd>
                 {delivery.pickupAddress}
                 <a href={mapsLink(delivery.shop)} target="_blank" rel="noreferrer">Open in Google Maps</a>
@@ -121,10 +123,18 @@ function FindUs() {
               <dd className="num"><a href={`tel:${phone}`}>{showPhone(phone)}</a></dd>
             </div>
           )}
-          {instagram && (
+          {instagram.length > 0 && (
             <div>
               <dt>Instagram</dt>
-              <dd><a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer">@{instagram}</a></dd>
+              <dd className="find__handles">
+                {instagram.map((h) => <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noreferrer">@{h}</a>)}
+              </dd>
+            </div>
+          )}
+          {tiktok && (
+            <div>
+              <dt>TikTok</dt>
+              <dd><a href={`https://www.tiktok.com/@${tiktok}`} target="_blank" rel="noreferrer">@{tiktok}</a></dd>
             </div>
           )}
         </dl>
@@ -204,7 +214,7 @@ export function Shop() {
       {hampers.length > 0 && (
         <section className="bulk pat">
           <div className="wrap bulk__in">
-            <h3>Ordering five or more for your office, church or department?</h3>
+            <h3>Ordering five or more for your team, office, church or department?</h3>
             <WhatsAppUs text="Hello, I'd like to order hampers in bulk." className="btn btn--maroon">
               <WhatsAppIcon />WhatsApp us for bulk orders
             </WhatsAppUs>
