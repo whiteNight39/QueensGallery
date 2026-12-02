@@ -120,6 +120,15 @@ class OrderServiceTest {
     }
 
     @Test
+    fun `a size priced at nothing can't be ordered`() {
+        val f = fixture()
+        `when`(f.dependency(ProductRepository::class.java).readOptionsByIds(anyList())).thenReturn(
+            listOf(ProductOption(productOptionId = 200, productOptionProductId = 100, productOptionLabel = "Loaf", productOptionPrice = BigDecimal.ZERO)),
+        )
+        assertThrows(BadRequestException::class.java) { f.service.create(request) }
+    }
+
+    @Test
     fun `an order is read by its ref only with the email or phone it was placed with, unless by the owner`() {
         val f = Fixture(OrderService::class.java, real = listOf(clock))
         val orders = f.dependency(OrderRepository::class.java)

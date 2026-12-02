@@ -187,7 +187,9 @@ class OrderService(
         return request.items.map { line ->
             val product = products[line.productId]?.takeIf { it.productVisible == true }
                 ?: throw BadRequestException("Something in your cart is no longer available. Please check your cart.")
-            val option = options[line.productOptionId]?.takeIf { it.productOptionProductId == product.productId }
+            // A free size (an unfinished product made live) can't be paid for: Paystack refuses a ₦0 charge.
+            val option = options[line.productOptionId]
+                ?.takeIf { it.productOptionProductId == product.productId && (it.productOptionPrice?.signum() ?: 0) > 0 }
                 ?: throw BadRequestException("A size of ${product.productName} in your cart is no longer available.")
             OrderItem(
                 orderItemProductId = product.productId,

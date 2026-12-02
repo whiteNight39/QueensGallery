@@ -11,6 +11,6 @@ data class ProductOptionRequest(
     @field:NotBlank(message = "Every size needs a name")
     val label: String = "",
     @field:NotNull(message = "Every size needs a price")
-    @field:DecimalMin(value = "0", message = "Prices can't be negative")
+    @field:DecimalMin(value = "1", message = "Every size needs a price of at least ₦1")  // Paystack refuses a ₦0 charge
     val price: BigDecimal? = null,
 )

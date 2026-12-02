@@ -1,6 +1,6 @@
 # Changelog
 
-What changed on the Queensgallery demo, newest first. Live at https://whitenight39.github.io/QueensGallery/
+What changed on the Queensgallery shop, newest first. Live at https://queensgallery.elpis.cc (Vercel).
 
 ## 30 Nov 2026: the Night gallery look
 
