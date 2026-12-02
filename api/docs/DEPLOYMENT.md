@@ -6,12 +6,12 @@ Files: `Dockerfile` (builds the jar, runs it on a small JRE image as a non-root 
 
 ## First deploy
 
-On the server, as your own SSH user in the `docker` group (not root):
+Where it actually lives (Dec 2026): server `159.195.252.196`, folder **`/home/elpis/docker-apps/queensgallery`** (cloned under the `elpis` user). We sign in as `ana`, who is in the `docker` group (`sudo usermod -aG docker ana`, then sign out and back in; until then `docker` says "permission denied"). Don't run it as root.
 
-1. **DNS.** In Cloudflare (elpis.cc), add an `A` record for the API host, e.g. `api.queensgallery.elpis.cc`, pointing at the server. Proxied (orange) or DNS-only both work: the overseer template already trusts Cloudflare's forwarded IPs.
+1. **DNS.** In Cloudflare (elpis.cc), an `A` record `api.queensgallery` points at the server. Proxied (orange) is fine: the overseer template trusts Cloudflare's forwarded IPs. Keep it **DNS-only while issuing the certificate** (step 4), then turn the proxy on. SSL/TLS mode **Full (strict)**. If Bot Fight Mode or a WAF rule is on, make sure it doesn't challenge `/webhook/paystack`, or Paystack's calls fail and orders stay unpaid until the customer's page checks them.
 2. **Code and settings.**
    ```sh
-   cd ~/docker-apps
+   cd /home/elpis/docker-apps
    git clone https://github.com/whiteNight39/QueensGallery.git queensgallery
    cd queensgallery/api
    cp .env.example .env && chmod 600 .env   # then fill it in (see Configuration)
@@ -22,7 +22,7 @@ On the server, as your own SSH user in the `docker` group (not root):
    docker compose logs -f api          # Flyway creates the tables on the first start, then "Started QueensgalleryApplication"
    docker inspect --format '{{.State.Health.Status}}' queensgallery-api   # "healthy" once /health can reach the database
    ```
-4. **nginx and the certificate**, from the `nginx-overseer` folder:
+4. **nginx and the certificate**, from the `nginx-overseer` folder (if you don't know where that is: `docker inspect overseer-nginx --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}'`):
    ```sh
    ./bin/new-site.sh   api.queensgallery.elpis.cc queensgallery-api:8080
    ./bin/issue-cert.sh api.queensgallery.elpis.cc queensgallery-api:8080
@@ -46,12 +46,27 @@ On the server, as your own SSH user in the `docker` group (not root):
 
 ## Updating
 
+The shop and the API ship together. Merging to `main` makes Vercel rebuild the shop on its own, so update the server straight after the merge, or the new shop talks to the old API:
+
 ```sh
-cd ~/docker-apps/queensgallery && git pull
+cd /home/elpis/docker-apps/queensgallery && git pull
 cd api && docker compose up -d --build api
+docker compose logs -f api     # "Migrating schema ... to version ..." for any new migration, then "Started QueensgalleryApplication"
 ```
 
-New migrations run on startup (`SPRING_FLYWAY_ENABLED=true`). They are additive, so the old container keeps working until the new one is up.
+- **Rebuild (`--build`) only when something under `api/` changed.** A shop-only change needs nothing on the server.
+- **`.env` changed only:** `docker compose up -d api` (no build) picks it up.
+- New migrations run on startup (`SPRING_FLYWAY_ENABLED=true`). They are additive, so the old container keeps working until the new one is up.
+- **Database shell:** the backup container has `psql`: `docker exec -it queensgallery-backup sh -c 'psql "$BACKUP_DATABASE_URL"'`. Wrap any manual change in `BEGIN; ... COMMIT;` and check the row counts before committing.
+
+## The shop (Vercel)
+
+Project `queens-gallery`, domain `https://queensgallery.elpis.cc` (`queens-gallery.vercel.app` redirects to it). It builds `main` by itself. It replaced GitHub Pages, so `.github/workflows/deploy-web.yml` is no longer used and can be deleted. Variables are in step 8; after changing one, redeploy (Deployments, the latest one, Redeploy). If the map shows "Oops! Something went wrong", the Maps key's website restrictions are missing the domain.
+
+## After a deploy, in the admin
+
+- **Delivery places** (V12): nine places are seeded, but only Ile-Ife (priced by the distance bands) is offered until she sets a fee for the others under Delivery, "Places we deliver to". An empty fee hides a place; the API refuses an order to it.
+- **Products** (V13 added Santa 4 Office with a stock photo): replace stock photos with hers from the product page.
 
 ## Configuration
 
@@ -82,7 +97,7 @@ None yet. `SchedulerKeyGuard` and `scheduler.key` are kept for the first one: it
 
 ## Migrations
 
-SQL lives in `src/main/resources/db/migration/V<n>__<name>.sql`, applied in version order by Flyway on startup. The latest is `V11__admin_session.sql`; V10 is data only (the catalogue). Keep new migrations additive so a running container survives them.
+SQL lives in `src/main/resources/db/migration/V<n>__<name>.sql`, applied in version order by Flyway on startup. The latest is `V13__santa_4_office.sql`; V10 and V13 are data only (catalogue), and V12 adds the delivery places and moves the order deadline to 5 Jan 2027. Keep new migrations additive so a running container survives them.
 
 ## Lambda (fallback)
 
