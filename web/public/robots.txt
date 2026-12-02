@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://queensgallery.elpis.cc/sitemap.xml
